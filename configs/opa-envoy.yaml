@@ -29,6 +29,11 @@ static_resources:
                     uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
                     cluster: extauth_api
                     timeout: 0.25s
+                  authorization_request:
+                    allowed_headers:
+                      patterns:
+                      - exact: "cookie"
+                      - exact: "access_token"
             - name: envoy.filters.http.router
               config: {}
 
