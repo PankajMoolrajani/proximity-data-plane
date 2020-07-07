@@ -18,17 +18,11 @@ static_resources:
                 route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
               - match: { prefix: "/eatio" }
                 route: { host_rewrite: www.eatio.co, prefix_rewrite: "/", cluster: web_eatio }
+              - match: { prefix: "/extauth" }
+                route: { host_rewrite: pankaj.moolrajani.sb.intern.monoxor.com, prefix_rewrite: "/extauth", cluster: extauth_api }
+                # route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
           http_filters:
-          # - name: envoy.ext_authz
-          #   config:
-          #     http_service:
-          #       server_uri:
-          #         uri: pankaj.moolrajani.sb.intern.monoxor.com:5000
-          #         cluster: ext-authz
-          #         timeout: 0.5s
-          #       allowed_request_headers:
-          #         - Authorization
-          - name: envoy.router
+          - name: envoy.filters.http.router
             config: {}
 
   clusters:
@@ -46,15 +40,12 @@ static_resources:
     lb_policy: ROUND_ROBIN
     hosts: [{ socket_address: { address: www.eatio.co, port_value: 443 }}]
     tls_context: { sni: www.eatio.co }
-  # - name: ext-authz
-  #   connect_timeout: 0.5s
-  #   type: LOGICAL_DNS
-  #   lb_policy: ROUND_ROBIN
-  #   hosts:
-  #   - socket_address:
-  #       address: pankaj.moolrajani.sb.intern.monoxor.com
-  #       port_value: 5000
-
+  - name: extauth_api
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
 
 admin:
   access_log_path: /tmp/admin_access.log

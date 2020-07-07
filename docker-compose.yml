@@ -7,7 +7,7 @@ services:
     image: front-envoy
     container_name: front-envoy
     volumes:
-      - ./configs/front-envoy.yaml:/etc/front-envoy.yaml
+      - ./configs:/etc/envoy/configs
     networks:
       - envoymesh
     expose:
@@ -17,5 +17,6 @@ services:
       - "8000:80"
       - "8001:8001"
       - "9901:9901"
+    command: /bin/sleep 216000
 networks:
   envoymesh: {}

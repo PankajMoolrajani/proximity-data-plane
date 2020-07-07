@@ -1,0 +1,60 @@
+static_resources:
+  listeners:
+  - name: listener_0
+    address:
+      socket_address: { address: 0.0.0.0, port_value: 80 }
+    filter_chains:
+    - filters:
+      - name: envoy.http_connection_manager
+        config:
+          stat_prefix: ingress_http
+          route_config:
+            name: local_route
+            virtual_hosts:
+            - name: local_service
+              domains: ["*"]
+              routes:
+              - match: { prefix: "/api" }
+                route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
+              - match: { prefix: "/eatio" }
+                route: { host_rewrite: www.eatio.co, prefix_rewrite: "/", cluster: web_eatio }
+              - match: { prefix: "/extauth" }
+                route: { host_rewrite: pankaj.moolrajani.sb.intern.monoxor.com, prefix_rewrite: "/extauth", cluster: extauth_api }
+          http_filters:
+            - name: envoy.filters.http.ext_authz
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
+                http_service:
+                  server_uri:
+                    uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
+                    cluster: extauth_api
+                    timeout: 0.25s
+            - name: envoy.filters.http.router
+              config: {}
+
+  clusters:
+  - name: service_google
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ socket_address: { address: reqres.in, port_value: 443 }}]
+    tls_context: { sni: reqres.in }
+  - name: web_eatio
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ socket_address: { address: www.eatio.co, port_value: 443 }}]
+    tls_context: { sni: www.eatio.co }
+  - name: extauth_api
+    connect_timeout: 0.5s
+    type: STRICT_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
+
+admin:
+  access_log_path: /tmp/admin_access.log
+  address:
+    socket_address: { address: 0.0.0.0, port_value: 9901 }
