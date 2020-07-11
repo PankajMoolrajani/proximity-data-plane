@@ -14,12 +14,30 @@ static_resources:
             - name: local_service
               domains: ["*"]
               routes:
-              - match: { prefix: "/api" }
-                route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
+              - match: { prefix: "/beeceptor/" }
+                route: { 
+                  host_rewrite: mxr-test-1.free.beeceptor.com, 
+                  prefix_rewrite: "/", 
+                  cluster: mxr-test-beeceptor 
+                }
+              - match: { prefix: "/hello" }
+                route: { 
+                  host_rewrite: pankaj.moolrajani.sb.intern.monoxor.com, 
+                  prefix_rewrite: "/hello", 
+                  cluster: mxr-api 
+                }
+              - match: { prefix: "/rest-api" }
+                route: { 
+                  host_rewrite: pankaj.moolrajani.sb.intern.monoxor.com, 
+                  prefix_rewrite: "/rest-api", 
+                  cluster: mxr-api 
+                }
               - match: { prefix: "/eatio" }
-                route: { host_rewrite: www.eatio.co, prefix_rewrite: "/", cluster: web_eatio }
-              - match: { prefix: "/extauth" }
-                route: { host_rewrite: pankaj.moolrajani.sb.intern.monoxor.com, prefix_rewrite: "/extauth", cluster: extauth_api }
+                route: { 
+                  host_rewrite: www.eatio.co, 
+                  prefix_rewrite: "/", 
+                  cluster: web_eatio 
+                }
           http_filters:
             - name: envoy.filters.http.ext_authz
               typed_config:
@@ -27,8 +45,9 @@ static_resources:
                 http_service:
                   server_uri:
                     uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
-                    cluster: extauth_api
+                    cluster: mxr-api
                     timeout: 0.25s
+                  path_prefix: /extauth
                   authorization_request:
                     allowed_headers:
                       patterns:
@@ -38,27 +57,27 @@ static_resources:
               config: {}
 
   clusters:
-  - name: service_google
+  - name: mxr-api
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: reqres.in, port_value: 443 }}]
-    tls_context: { sni: reqres.in }
+    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
+  - name: mxr-test-beeceptor
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ socket_address: { address: mxr-test-1.free.beeceptor.com, port_value: 443 }}]
+    tls_context: { sni: www.eatio.co }
   - name: web_eatio
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
     hosts: [{ socket_address: { address: www.eatio.co, port_value: 443 }}]
-    tls_context: { sni: www.eatio.co }
-  - name: extauth_api
-    connect_timeout: 0.5s
-    type: STRICT_DNS
-    dns_lookup_family: V4_ONLY
-    lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
-
+    tls_context: { sni: mxr-test-1.free.beeceptor.com}
+  
 admin:
   access_log_path: /tmp/admin_access.log
   address:

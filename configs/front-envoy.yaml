@@ -14,39 +14,44 @@ static_resources:
             - name: local_service
               domains: ["*"]
               routes:
-              - match: { prefix: "/api" }
-                route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
+              - match: { prefix: "/beeceptor/" }
+                route: { 
+                  host_rewrite: mxr-test-1.free.beeceptor.com, 
+                  prefix_rewrite: "/", 
+                  cluster: mxr-test-beeceptor 
+                }
               - match: { prefix: "/eatio" }
-                route: { host_rewrite: www.eatio.co, prefix_rewrite: "/", cluster: web_eatio }
-              - match: { prefix: "/extauth" }
-                route: { host_rewrite: pankaj.moolrajani.sb.intern.monoxor.com, prefix_rewrite: "/extauth", cluster: extauth_api }
-                # route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
+                route: { 
+                  host_rewrite: www.eatio.co, 
+                  prefix_rewrite: "/",
+                  cluster: mxr-web-eatio 
+                }
           http_filters:
           - name: envoy.filters.http.router
             config: {}
 
   clusters:
-  - name: service_google
+  - name: mxr-test-beeceptor
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: reqres.in, port_value: 443 }}]
-    tls_context: { sni: reqres.in }
-  - name: web_eatio
-    connect_timeout: 0.5s
-    type: LOGICAL_DNS
-    dns_lookup_family: V4_ONLY
-    lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: www.eatio.co, port_value: 443 }}]
+    hosts: [{ 
+      socket_address: { 
+        address: mxr-test-1.free.beeceptor.com, 
+        port_value: 443 
+      }
+    }]
     tls_context: { sni: www.eatio.co }
-  - name: extauth_api
+  - name: mxr-web-eatio
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
-
+    hosts: [{ 
+      socket_address: { address: www.eatio.co, port_value: 443 }
+    }]
+    tls_context: { sni: www.eatio.co }
 admin:
   access_log_path: /tmp/admin_access.log
   address:

@@ -1,11 +1,11 @@
 version: "3.3"
 services:
-  front-envoy:
+  mxr-rsp:
     build:
       context: .
-      dockerfile: front-envoy.dockerfile
-    image: front-envoy
-    container_name: front-envoy
+      dockerfile: mxr-rsp.dockerfile
+    image: mxr-rsp
+    container_name: mxr-rsp
     volumes:
       - ./configs:/etc/envoy/configs
     networks:
