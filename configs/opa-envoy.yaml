@@ -53,6 +53,20 @@ static_resources:
                       patterns:
                       - exact: "cookie"
                       - exact: "access_token"
+            - name: envoy.filters.http.ext_authz
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
+                http_service:
+                  server_uri:
+                    uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
+                    cluster: mxr-api
+                    timeout: 0.25s
+                  path_prefix: /extauth
+                  authorization_request:
+                    allowed_headers:
+                      patterns:
+                      - exact: "cookie"
+                      - exact: "access_token"
             - name: envoy.filters.http.router
               config: {}
 
