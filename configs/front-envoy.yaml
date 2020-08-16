@@ -42,7 +42,7 @@ static_resources:
         port_value: 443 
       }
     }]
-    tls_context: { sni: www.eatio.co }
+    tls_context: { sni: mxr-test-1.free.beeceptor.com }
   - name: mxr-web-eatio
     connect_timeout: 0.5s
     type: LOGICAL_DNS

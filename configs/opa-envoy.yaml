@@ -44,7 +44,7 @@ static_resources:
                 "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
                 http_service:
                   server_uri:
-                    uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
+                    uri: https://pjtkw3.stackhero-network.com/extauth
                     cluster: mxr-api
                     timeout: 0.25s
                   path_prefix: /extauth
@@ -53,20 +53,20 @@ static_resources:
                       patterns:
                       - exact: "cookie"
                       - exact: "access_token"
-            - name: envoy.filters.http.ext_authz
-              typed_config:
-                "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
-                http_service:
-                  server_uri:
-                    uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
-                    cluster: mxr-api
-                    timeout: 0.25s
-                  path_prefix: /extauth
-                  authorization_request:
-                    allowed_headers:
-                      patterns:
-                      - exact: "cookie"
-                      - exact: "access_token"
+            # - name: envoy.filters.http.ext_authz
+            #   typed_config:
+            #     "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
+            #     http_service:
+            #       server_uri:
+            #         uri: http://pankaj.moolrajani.sb.intern.monoxor.com:5000/extauth
+            #         cluster: mxr-api
+            #         timeout: 0.25s
+            #       path_prefix: /extauth
+            #       authorization_request:
+            #         allowed_headers:
+            #           patterns:
+            #           - exact: "cookie"
+            #           - exact: "access_token"
             - name: envoy.filters.http.router
               config: {}
 
@@ -76,14 +76,15 @@ static_resources:
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
+    hosts: [{ socket_address: { address: pjtkw3.stackhero-network.com, port_value: 443 }}]
+    tls_context: { sni: pjtkw3.stackhero-network.com }
   - name: mxr-test-beeceptor
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
     hosts: [{ socket_address: { address: mxr-test-1.free.beeceptor.com, port_value: 443 }}]
-    tls_context: { sni: www.eatio.co }
+    tls_context: { sni: mxr-test-1.free.beeceptor.com }
   - name: web_eatio
     connect_timeout: 0.5s
     type: LOGICAL_DNS
