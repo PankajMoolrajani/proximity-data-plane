@@ -45,14 +45,14 @@ static_resources:
                 http_service:
                   server_uri:
                     uri: https://pjtkw3.stackhero-network.com/extauth
-                    cluster: mxr-api
+                    cluster: mxr-extauth
                     timeout: 0.25s
                   path_prefix: /extauth
-                  authorization_request:
-                    allowed_headers:
-                      patterns:
-                      - exact: "cookie"
-                      - exact: "access_token"
+                  # authorization_request:
+                  #   allowed_headers:
+                  #     patterns:
+                  #     - exact: "cookie"
+                  #     - exact: "access_token"
             # - name: envoy.filters.http.ext_authz
             #   typed_config:
             #     "@type": type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz
@@ -71,13 +71,24 @@ static_resources:
               config: {}
 
   clusters:
+  - name: mxr-extauth
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ 
+      socket_address: { 
+        address: pjtkw3.stackhero-network.com, 
+        port_value: 443 
+      }
+    }]
+    tls_context: { sni: pjtkw3.stackhero-network.com }
   - name: mxr-api
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: pjtkw3.stackhero-network.com, port_value: 443 }}]
-    tls_context: { sni: pjtkw3.stackhero-network.com }
+    hosts: [{ socket_address: { address: pankaj.moolrajani.sb.intern.monoxor.com, port_value: 5000 }}]
   - name: mxr-test-beeceptor
     connect_timeout: 0.5s
     type: LOGICAL_DNS

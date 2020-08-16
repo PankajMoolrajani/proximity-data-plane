@@ -20,6 +20,12 @@ static_resources:
                   prefix_rewrite: "/", 
                   cluster: mxr-test-beeceptor 
                 }
+              - match: { prefix: "/extauth" }
+                route: { 
+                  host_rewrite: pjtkw3.stackhero-network.com, 
+                  prefix_rewrite: "/extauth", 
+                  cluster: mxr-extauth
+                }
               - match: { prefix: "/eatio" }
                 route: { 
                   host_rewrite: www.eatio.co, 
@@ -39,6 +45,18 @@ static_resources:
     hosts: [{ 
       socket_address: { 
         address: mxr-test-1.free.beeceptor.com, 
+        port_value: 443 
+      }
+    }]
+    tls_context: { sni: mxr-test-1.free.beeceptor.com }
+  - name: mxr-extauth
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ 
+      socket_address: { 
+        address: pjtkw3.stackhero-network.com, 
         port_value: 443 
       }
     }]
