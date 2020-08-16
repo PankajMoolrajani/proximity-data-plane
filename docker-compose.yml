@@ -1,13 +1,13 @@
 version: "3.3"
 services:
-  front-envoy:
+  mxr-rsp:
     build:
       context: .
-      dockerfile: front-envoy.dockerfile
-    image: front-envoy
-    container_name: front-envoy
+      dockerfile: mxr-rsp.dockerfile
+    image: mxr-rsp
+    container_name: mxr-rsp
     volumes:
-      - ./configs/front-envoy.yaml:/etc/front-envoy.yaml
+      - ./configs:/etc/envoy/configs
     networks:
       - envoymesh
     expose:
@@ -17,5 +17,6 @@ services:
       - "8000:80"
       - "8001:8001"
       - "9901:9901"
+    command: /bin/sleep 216000
 networks:
   envoymesh: {}

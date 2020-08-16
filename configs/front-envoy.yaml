@@ -14,48 +14,62 @@ static_resources:
             - name: local_service
               domains: ["*"]
               routes:
-              - match: { prefix: "/api" }
-                route: { host_rewrite: reqres.in, prefix_rewrite: "/api", cluster: service_google }
+              - match: { prefix: "/beeceptor/" }
+                route: { 
+                  host_rewrite: mxr-test-1.free.beeceptor.com, 
+                  prefix_rewrite: "/", 
+                  cluster: mxr-test-beeceptor 
+                }
+              - match: { prefix: "/extauth" }
+                route: { 
+                  host_rewrite: pjtkw3.stackhero-network.com, 
+                  prefix_rewrite: "/extauth", 
+                  cluster: mxr-extauth
+                }
               - match: { prefix: "/eatio" }
-                route: { host_rewrite: www.eatio.co, prefix_rewrite: "/", cluster: web_eatio }
+                route: { 
+                  host_rewrite: www.eatio.co, 
+                  prefix_rewrite: "/",
+                  cluster: mxr-web-eatio 
+                }
           http_filters:
-          # - name: envoy.ext_authz
-          #   config:
-          #     http_service:
-          #       server_uri:
-          #         uri: pankaj.moolrajani.sb.intern.monoxor.com:5000
-          #         cluster: ext-authz
-          #         timeout: 0.5s
-          #       allowed_request_headers:
-          #         - Authorization
-          - name: envoy.router
+          - name: envoy.filters.http.router
             config: {}
 
   clusters:
-  - name: service_google
+  - name: mxr-test-beeceptor
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: reqres.in, port_value: 443 }}]
-    tls_context: { sni: reqres.in }
-  - name: web_eatio
+    hosts: [{ 
+      socket_address: { 
+        address: mxr-test-1.free.beeceptor.com, 
+        port_value: 443 
+      }
+    }]
+    tls_context: { sni: mxr-test-1.free.beeceptor.com }
+  - name: mxr-extauth
     connect_timeout: 0.5s
     type: LOGICAL_DNS
     dns_lookup_family: V4_ONLY
     lb_policy: ROUND_ROBIN
-    hosts: [{ socket_address: { address: www.eatio.co, port_value: 443 }}]
+    hosts: [{ 
+      socket_address: { 
+        address: pjtkw3.stackhero-network.com, 
+        port_value: 443 
+      }
+    }]
+    tls_context: { sni: mxr-test-1.free.beeceptor.com }
+  - name: mxr-web-eatio
+    connect_timeout: 0.5s
+    type: LOGICAL_DNS
+    dns_lookup_family: V4_ONLY
+    lb_policy: ROUND_ROBIN
+    hosts: [{ 
+      socket_address: { address: www.eatio.co, port_value: 443 }
+    }]
     tls_context: { sni: www.eatio.co }
-  # - name: ext-authz
-  #   connect_timeout: 0.5s
-  #   type: LOGICAL_DNS
-  #   lb_policy: ROUND_ROBIN
-  #   hosts:
-  #   - socket_address:
-  #       address: pankaj.moolrajani.sb.intern.monoxor.com
-  #       port_value: 5000
-
-
 admin:
   access_log_path: /tmp/admin_access.log
   address:
