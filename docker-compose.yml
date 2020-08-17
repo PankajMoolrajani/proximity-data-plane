@@ -1,11 +1,11 @@
 version: "3.3"
 services:
-  mxr-rsp:
+  mxr-rsp-envoy:
     build:
       context: .
-      dockerfile: mxr-rsp.dockerfile
-    image: mxr-rsp
-    container_name: mxr-rsp
+      dockerfile: envoy.dockerfile
+    image: mxr-rsp-envoy
+    container_name: mxr-rsp-envoy
     volumes:
       - ./configs:/etc/envoy/configs
     networks:
@@ -18,5 +18,21 @@ services:
       - "8001:8001"
       - "9901:9901"
     command: /bin/sleep 216000
+  mxr-rsp-security-app:
+      build:
+        context: .
+        dockerfile: security-app.dockerfile
+      image: mxr-rsp-security-app
+      container_name: mxr-rsp-security-app
+      volumes:
+        - ./app:/app
+      networks:
+        - envoymesh
+      expose:
+        - "80"
+        - "8001"
+      ports:
+        - "8080:80"
+      command: /bin/sleep 216000
 networks:
   envoymesh: {}
