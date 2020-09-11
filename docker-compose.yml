@@ -3,7 +3,7 @@ services:
   mxr-rsp-envoy:
     build:
       context: .
-      dockerfile: envoy.dockerfile
+      dockerfile: rsp-envoy.dockerfile
     image: mxr-rsp-envoy
     container_name: mxr-rsp-envoy
     volumes:
@@ -21,9 +21,9 @@ services:
   mxr-rsp-security-app:
       build:
         context: .
-        dockerfile: security-app.dockerfile
-      image: mxr-rsp-security-app
-      container_name: mxr-rsp-security-app
+        dockerfile: rsp-dp.dockerfile
+      image: mxr-rsp-dp
+      container_name: mxr-rsp-dp
       volumes:
         - ./app:/app
       networks:
@@ -32,6 +32,7 @@ services:
         - "80"
         - "8001"
       ports:
+        - "8081:8080"
         - "8080:80"
       command: /bin/sleep 216000
 networks:
