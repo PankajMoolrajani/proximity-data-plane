@@ -1,29 +1,30 @@
 version: "3.3"
 services:
-  mxr-rsp-envoy:
-    build:
-      context: .
-      dockerfile: rsp-envoy.dockerfile
-    image: mxr-rsp-envoy
-    container_name: mxr-rsp-envoy
-    volumes:
-      - ./configs:/etc/envoy/configs
-    networks:
-      - envoymesh
-    expose:
-      - "80"
-      - "8001"
-    ports:
-      - "8000:80"
-      - "8001:8001"
-      - "9901:9901"
-    command: /bin/sleep 216000
-  mxr-rsp-security-app:
+  # mxr-proximity-envoy:
+  #   build:
+  #     context: .
+  #     dockerfile: proximity-envoy.dockerfile
+  #   image: mxr-proximity-envoy
+  #   container_name: mxr-proximity-envoy
+  #   volumes:
+  #     - ./configs:/etc/envoy/configs
+  #   networks:
+  #     - envoymesh
+  #   expose:
+  #     - "80"
+  #     - "8001"
+  #   ports:
+  #     - "8000:80"
+  #     - "8001:8001"
+  #     - "9901:9901"
+  #   command: /bin/sleep 216000
+  mxr-proximity-dp:
       build:
         context: .
-        dockerfile: rsp-dp.dockerfile
-      image: mxr-rsp-dp
-      container_name: mxr-rsp-dp
+        dockerfile: proximity-dp.dockerfile
+      privileged: true
+      image: mxr-proximity-dp
+      container_name: mxr-proximity-dp
       volumes:
         - ./app:/app
       networks:
