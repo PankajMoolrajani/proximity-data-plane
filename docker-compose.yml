@@ -34,7 +34,7 @@ services:
         - "8001"
       ports:
         - "8081:8080"
-        - "8080:80"
+        - "8082:80"
       command: /bin/sleep 216000
 networks:
   envoymesh: {}
