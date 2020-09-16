@@ -11,6 +11,7 @@ ENV VIRUTAL_SERVICE_AUTH_KEY=123
 
 COPY app /app
 WORKDIR /app/dp 
+CMD ["chmod", "+x", "/app/dp/start.script.js"]
 RUN node start.script.js
 CMD ["chmod", "+x", "/app/dp/start.script.js"]
 # CMD ['node', '/app/dp/start.script.js']

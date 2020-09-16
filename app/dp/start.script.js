@@ -1,4 +1,4 @@
-let fs = require('fs');
+var fs = require('fs');
 
 console.log('start')
 const MXR_ORG_ID = '123'
@@ -28,10 +28,24 @@ authenticate()
 pullConfig()
 
 console.log(virtualService)
-fs.appendFile('/app/dp/policies/policy3.rego', virtualService.policies[0].rules, function (err) {
-  if (err) return console.log(err);
-  console.log('Policy Created !');
-});
+// fs.appendFile('/app/dp/policies/policy3.rego', virtualService.policies[0].rules, function (err) {
+//   if (err) return console.log(err);
+//   console.log('Policy Created !');
+// });
+
+async function write() {
+  await fs.writeFile('/app/dp/policies/policy3.rego', `package mxr.sample\nimport input\n\nallow {input.flow == "REQUEST3"}`, function (err) {
+    if (err) return console.log(err);
+    console.log('Policy Created !');
+  });
+}
+
+
+write().then(
+  ()=> {
+    console.log('heloo')
+  }
+)
 //save the policies in the file
 //start opa
 //push policies to opa
