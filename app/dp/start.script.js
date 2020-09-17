@@ -40,7 +40,7 @@ const pullConfig = async () => {
 }
 
 
-writePolicies = async () => { 
+const writePolicies = async () => { 
   const data = await pullConfig()
   const policies = data.policies
   if(policies && policies.length>0) {
@@ -57,7 +57,7 @@ writePolicies = async () => {
 
 
 const startOPA = () => {
-  const { exec } = require('child_process');
+  const { exec } = require('child_process')
   exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
     console.log('executed')
     if (err) {
