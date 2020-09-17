@@ -1,67 +1,80 @@
-var fs = require('fs');
+const fs = require('fs')
+const path = require('path')
+const axios = require('../lib/axios/axios')
+const VIRTUAL_SERVICE_ID = '5f60e3b96f20b71d414fb112'
+const VIRUTAL_SERVICE_AUTH_KEY = 'b4bab7f48bf781e8e540babebdf273cb15184a11ecb7af7a19d4c345e7707ea6'
 
-console.log('start')
-const MXR_ORG_ID = '123'
-const VIRTUAL_SERVICE_ID = '5f609d1d8db082799dd78ba7'
-const VIRUTAL_SERVICE_AUTH_KEY = '5516b5186286052800dd6b81dcf4f7b05ea972068d72dd12d2ed86b0919ee551'
+const pullConfig = async () => {
+  const query = `
+  query($vsId:String!, $vsAuthKey:String!) {
+    virtualServiceByIdAndAuthKey(vsId: $vsId, vsAuthKey: $vsAuthKey) {
+       id
+       name
+       slug
+       serviceUrl
+       serviceSecret
+       policyIds
+       policies {
+         id
+         type
+         name
+         config
+       } 
+     }
+   }
+  `
 
-console.log(VIRTUAL_SERVICE_ID)
-const {virtualService} = require('./test.data')
-
-function authenticate() {
-  console.log(VIRTUAL_SERVICE_ID)
-  return 1
-}
-
-
-
-function pullConfig() {
-  return virtualService
-}
-
-
-function pullPolicies() {
-  console.log('pullPolicies')
-}
-
-authenticate()
-pullConfig()
-
-console.log(virtualService)
-// fs.appendFile('/app/dp/policies/policy3.rego', virtualService.policies[0].rules, function (err) {
-//   if (err) return console.log(err);
-//   console.log('Policy Created !');
-// });
-
-async function write() {
-  await fs.writeFile('/app/dp/policies/policy3.rego', `package mxr.sample\nimport input\n\nallow {input.flow == "REQUEST3"}`, function (err) {
-    if (err) return console.log(err);
-    console.log('Policy Created !');
-  });
-}
-
-
-write().then(
-  ()=> {
-    console.log('heloo')
+  const variables = {
+    "vsId": VIRTUAL_SERVICE_ID,
+    "vsAuthKey": VIRUTAL_SERVICE_AUTH_KEY
   }
-)
+
+  const response = await axios.post(
+    'proximity/protected',
+    {
+      query: query,
+      variables: variables
+    }
+  )
+  return response.data.data.virtualServiceByIdAndAuthKey
+}
+
+
+writePolicies = async () => { 
+  const data = await pullConfig()
+  const policies = data.policies
+  if(policies && policies.length>0) {
+    await Promise.all((policies.map(async (policy) => {
+      const name = policy.name.split(' ').map(str => str.toLowerCase()).join('-')
+      fs.writeFileSync(path.resolve(__dirname, `./policies/${name}.rego`), policy.config, 'utf-8')
+    })))
+  }
+}
+
 //save the policies in the file
 //start opa
 //push policies to opa
 
 
+const startOPA = () => {
+  const { exec } = require('child_process');
+  exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
+    console.log('executed')
+    if (err) {
+      console.log(err)
+      // node couldn't execute the command
+      return;
+    }
 
-const { exec } = require('child_process');
-exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
-  console.log('executed')
-  if (err) {
-    console.log(err)
-    // node couldn't execute the command
-    return;
-  }
+    // the *entire* stdout and stderr (buffered)
+    console.log(`stdout: ${stdout}`);
+    console.log(`stderr: ${stderr}`);
+  });
+}
 
-  // the *entire* stdout and stderr (buffered)
-  console.log(`stdout: ${stdout}`);
-  console.log(`stderr: ${stderr}`);
-});
+const init = async () => {
+  await writePolicies()
+  startOPA()
+}
+
+init()
