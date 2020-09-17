@@ -52,14 +52,16 @@ write().then(
 
 
 
-// const { exec } = require('child_process');
-// exec('/app/dp/opa run --server --log-level debug /app/dp/policies/*', (err, stdout, stderr) => {
-//   if (err) {
-//     // node couldn't execute the command
-//     return;
-//   }
+const { exec } = require('child_process');
+exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
+  console.log('executed')
+  if (err) {
+    console.log(err)
+    // node couldn't execute the command
+    return;
+  }
 
-//   // the *entire* stdout and stderr (buffered)
-//   console.log(`stdout: ${stdout}`);
-//   console.log(`stderr: ${stderr}`);
-// });
+  // the *entire* stdout and stderr (buffered)
+  console.log(`stdout: ${stdout}`);
+  console.log(`stderr: ${stderr}`);
+});
