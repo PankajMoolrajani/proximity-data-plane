@@ -3,6 +3,7 @@ const path = require('path')
 const axios = require('../lib/axios/axios')
 const VIRTUAL_SERVICE_ID = '5f60e3b96f20b71d414fb112'
 const VIRUTAL_SERVICE_AUTH_KEY = 'b4bab7f48bf781e8e540babebdf273cb15184a11ecb7af7a19d4c345e7707ea6'
+const startExpress = require('../index')
 
 const pullConfig = async () => {
   const query = `
@@ -78,6 +79,7 @@ const init = async () => {
   console.log('Init')
   await writePolicies()
   startOPA()
+  startExpress()
 }
 
 init()

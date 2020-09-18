@@ -9,6 +9,7 @@ RUN apt-get install npm -y
 ENV VIRTUAL_SERVICE_ID=123
 ENV VIRUTAL_SERVICE_AUTH_KEY=123
 EXPOSE 8181
+EXPOSE 8182
 COPY app /app
 WORKDIR /app/dp 
 CMD ["chmod", "a+x", "/app/dp/*"]
