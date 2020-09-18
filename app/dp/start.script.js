@@ -45,6 +45,7 @@ const writePolicies = async () => {
   const policies = data.policies
   if(policies && policies.length>0) {
     await Promise.all((policies.map(async (policy) => {
+      console.log(policy.name)
       const name = policy.name.split(' ').map(str => str.toLowerCase()).join('-')
       fs.writeFileSync(path.resolve(__dirname, `./policies/${name}.rego`), policy.config, 'utf-8')
     })))
@@ -58,6 +59,7 @@ const writePolicies = async () => {
 
 const startOPA = () => {
   const { exec } = require('child_process')
+  console.log('Starting OPA')
   exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
     console.log('executed')
     if (err) {
@@ -73,6 +75,7 @@ const startOPA = () => {
 }
 
 const init = async () => {
+  console.log('Init')
   await writePolicies()
   startOPA()
 }
