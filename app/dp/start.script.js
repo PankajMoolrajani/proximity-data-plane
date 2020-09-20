@@ -1,7 +1,8 @@
 const fs = require('fs')
 const path = require('path')
-const axios = require('../libs/axios/axios.lib')
 
+const startExpress = require('../index')
+const axios = require('../libs/axios/axios.lib')
 const VIRTUAL_SERVICE_ID = process.env.VIRTUAL_SERVICE_ID
 const VIRUTAL_SERVICE_AUTH_KEY = process.env.VIRUTAL_SERVICE_AUTH_KEY
 
@@ -46,6 +47,7 @@ const writePolicies = async () => {
   const policies = data.policies
   if(policies && policies.length>0) {
     await Promise.all((policies.map(async (policy) => {
+      console.log(policy.name)
       const name = policy.name.split(' ').map(str => str.toLowerCase()).join('-')
       fs.writeFileSync(path.resolve(__dirname, `./policies/${name}.rego`), policy.config, 'utf-8')
     })))
@@ -71,8 +73,10 @@ const startOPA = () => {
 }
 
 const init = async () => {
+  console.log('Init')
   await writePolicies()
   startOPA()
+  startExpress()
 }
 
 init()
