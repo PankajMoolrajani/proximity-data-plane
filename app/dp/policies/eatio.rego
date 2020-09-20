@@ -3,5 +3,5 @@ package play
 default allow = false
 
 allow {
-    input.path = ["graphql", "eatio"]
+	input.path == "/get/invoices"
 }

@@ -4,10 +4,11 @@ const app = express()
  
 app.use('/', async (req, res, next) => { 
   const request = req.query
+  console.log(req.url)
   try {
     const response = await axios.post(
-      'http://localhost:8181/v1/data/mxr/sample', 
-      { input: request }
+      'http://localhost:8181/v1/data/proximity',
+      { input: {path: req.url} }
     )
     if(response.data.result.allow) {
       next()
@@ -69,3 +70,9 @@ const startExpress = () => {
 
 
 module.exports = startExpress
+
+
+
+// get the request
+// policy check
+// pass to actual service
