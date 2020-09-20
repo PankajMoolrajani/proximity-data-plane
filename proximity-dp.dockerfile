@@ -12,7 +12,9 @@ EXPOSE 8181
 COPY app /app
 WORKDIR /app/dp 
 CMD ["chmod", "a+x", "/app/dp/*"]
-RUN node start.script.js
+ENTRYPOINT ["/usr/bin/node"]
+CMD ["/app/dp/start.script.js"]
+# ENTRYPOINT ["/bin/sh", "/app/dp/start.sh"]
 # RUN sh /app/dp/start.sh
 # CMD ['node', '/app/dp/start.script.js']
 # ENTRYPOINT ["/app/dp/opa"]
