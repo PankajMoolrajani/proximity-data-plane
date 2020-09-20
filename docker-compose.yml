@@ -1,34 +1,18 @@
 version: "3.3"
 services:
-  # mxr-proximity-envoy:
-  #   build:
-  #     context: .
-  #     dockerfile: proximity-envoy.dockerfile
-  #   image: mxr-proximity-envoy
-  #   container_name: mxr-proximity-envoy
-  #   volumes:
-  #     - ./configs:/etc/envoy/configs
-  #   networks:
-  #     - envoymesh
-  #   expose:
-  #     - "80"
-  #     - "8001"
-  #   ports:
-  #     - "8000:80"
-  #     - "8001:8001"
-  #     - "9901:9901"
-  #   command: /bin/sleep 216000
   mxr-proximity-dp:
       build:
         context: .
         dockerfile: proximity-dp.dockerfile
-      privileged: true
       image: mxr-proximity-dp
       container_name: mxr-proximity-dp
+      environment:
+        - PROXIMITY_GRAPHQL_URL=https://graphql-test.monoxor.com/graphql/proximity/protected
+        - ORG_ID=5e80d57a2e6f76a42a87f595
+        - VIRTUAL_SERVICE_ID=5f609d1d8db082799dd78ba7
+        - VIRUTAL_SERVICE_AUTH_KEY=5516b5186286052800dd6b81dcf4f7b05ea972068d72dd12d2ed86b0919ee551
       volumes:
         - ./app:/app
-      networks:
-        - envoymesh
       expose:
         - "80"
         - "8001"
@@ -37,6 +21,5 @@ services:
         - "8082:80"
         - "8181:8181"
         - "8182:8182"
-      command: /bin/sleep 216000
-networks:
-  envoymesh: {}
+      # command: /bin/sleep 216000
+

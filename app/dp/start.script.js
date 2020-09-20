@@ -1,13 +1,14 @@
 const fs = require('fs')
 const path = require('path')
-const axios = require('../lib/axios/axios')
-const VIRTUAL_SERVICE_ID = '5f60e3b96f20b71d414fb112'
-const VIRUTAL_SERVICE_AUTH_KEY = 'b4bab7f48bf781e8e540babebdf273cb15184a11ecb7af7a19d4c345e7707ea6'
+
 const startExpress = require('../index')
+const axios = require('../libs/axios/axios.lib')
+const VIRTUAL_SERVICE_ID = process.env.VIRTUAL_SERVICE_ID
+const VIRUTAL_SERVICE_AUTH_KEY = process.env.VIRUTAL_SERVICE_AUTH_KEY
 
 const pullConfig = async () => {
   const query = `
-  query($vsId:String!, $vsAuthKey:String!) {
+  query($vsId: String!, $vsAuthKey: String!) {
     virtualServiceByIdAndAuthKey(vsId: $vsId, vsAuthKey: $vsAuthKey) {
        id
        name
@@ -29,9 +30,8 @@ const pullConfig = async () => {
     "vsId": VIRTUAL_SERVICE_ID,
     "vsAuthKey": VIRUTAL_SERVICE_AUTH_KEY
   }
-
   const response = await axios.post(
-    'proximity/protected',
+    null,
     {
       query: query,
       variables: variables
@@ -42,6 +42,7 @@ const pullConfig = async () => {
 
 
 const writePolicies = async () => { 
+  console.log('writePolicies')
   const data = await pullConfig()
   const policies = data.policies
   if(policies && policies.length>0) {
@@ -53,15 +54,11 @@ const writePolicies = async () => {
   }
 }
 
-//save the policies in the file
-//start opa
-//push policies to opa
-
-
 const startOPA = () => {
+  console.log('start opa')
   const { exec } = require('child_process')
-  console.log('Starting OPA')
-  exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
+  // exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
+  exec('nohup /app/dp/opa run --server --log-level debug /app/dp/policies/* & ', (err, stdout, stderr) => {
     console.log('executed')
     if (err) {
       console.log(err)

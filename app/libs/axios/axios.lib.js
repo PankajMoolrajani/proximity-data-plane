@@ -5,9 +5,8 @@ const axiosInstance = axios.create({
     rejectUnauthorized: false
   })
 })
-axiosInstance.defaults.baseURL =
-  'https://kushal.parikh.sb.intern.monoxor.com:8080/graphql/'
-axiosInstance.defaults.headers.common['org_id'] = `5eecbacb59da85299c18c799`
+axiosInstance.defaults.baseURL = process.env.PROXIMITY_GRAPHQL_URL
+axiosInstance.defaults.headers.common['org_id'] = process.env.ORG_ID
 axiosInstance.defaults.headers.common['app_id'] = 'node-red'
 axiosInstance.defaults.headers.common['app_secret'] = 'automatestuff'
 
