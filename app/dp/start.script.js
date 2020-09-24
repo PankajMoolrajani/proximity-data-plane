@@ -10,18 +10,28 @@ const pullConfig = async () => {
   const query = `
   query($vsId: String!, $vsAuthKey: String!) {
     virtualServiceByIdAndAuthKey(vsId: $vsId, vsAuthKey: $vsAuthKey) {
-       id
-       name
-       slug
-       serviceUrl
-       serviceSecret
-       policyIds
-       policies {
-         id
-         type
-         name
-         config
-       } 
+      id
+      name
+      displayName
+      authKey
+      currentRevisionId
+      currentRevision {
+        id
+        name
+        virtualServiceId
+        virtualService {
+          id
+          name 
+          displayName
+          proximityUrl
+          targetUrl
+          policiesMetadata {
+            id
+            revisionId
+            enforcementMode
+          }
+        }
+      }
      }
    }
   `
@@ -37,22 +47,73 @@ const pullConfig = async () => {
       variables: variables
     }
   )
-  return response.data.data.virtualServiceByIdAndAuthKey
+  const virtualService = response.data.data.virtualServiceByIdAndAuthKey.currentRevision.virtualService
+  fs.writeFileSync(path.resolve(__dirname, `./config.json`), JSON.stringify(virtualService))
+  const policiesMeta = virtualService.policiesMetadata
+  
+  const policies = []
+  await Promise.all(
+    policiesMeta.map(async (policyMeta) => {
+      const query = `
+        query($id: String!) {
+          policyById(id: $id) {
+            id
+            currentRevisionId
+            currentRevision {
+              id
+              name
+              policy {
+                name
+                type
+                rules
+              }
+              tsCreate
+            }
+            revisionIds
+            revisions {
+              id
+              name
+              policy {
+                name
+                type
+                rules
+              }
+              tsCreate
+            }
+            tsCreate
+            tsUpdate
+          } 
+        }
+      `
+      const variables = {
+        id: policyMeta.id
+      }
+      const response = await axios.post(null, {
+        query: query,
+        variables: variables
+      })
+      const revisions = response.data.data.policyById.revisions
+      const revision = revisions.find(revision => revision.id === policyMeta.revisionId)
+      policies.push(revision)
+    })
+  )
+  return policies
 }
+
 
 
 const writePolicies = async () => { 
-  console.log('writePolicies')
-  const data = await pullConfig()
-  const policies = data.policies
+  console.log('writePolicies') 
+  const policies = await pullConfig()  
   if(policies && policies.length>0) {
-    await Promise.all((policies.map(async (policy) => {
-      console.log(policy.name)
-      const name = policy.name.split(' ').map(str => str.toLowerCase()).join('-')
-      fs.writeFileSync(path.resolve(__dirname, `./policies/${name}.rego`), policy.config, 'utf-8')
+    await Promise.all((policies.map(async (policyRevision) => {
+      console.log(policyRevision.policy.name)
+      const name = policyRevision.policy.name.split(' ').map(str => str.toLowerCase()).join('-')
+      fs.writeFileSync(path.resolve(__dirname, `./policies/${name}.rego`), policyRevision.policy.rules)
     })))
   }
 }
+
 
 const startOPA = () => {
   console.log('start opa')
@@ -73,7 +134,7 @@ const startOPA = () => {
 }
 
 const init = async () => {
-  console.log('Init')
+  console.log('Init') 
   await writePolicies()
   startOPA()
   startExpress()
