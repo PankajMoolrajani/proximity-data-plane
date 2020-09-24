@@ -1,20 +1,20 @@
 const express = require('express')
-const axios = require('axios')
-const { stringify, parse } = require('flatted')
+const axios = require('axios') 
 const app = express()
- 
-app.use('/pay', async (req, res, next) => {
+const { createProxyMiddleware } = require('http-proxy-middleware');
+const virtualServiceConfig = require('./dp/config.json')
+const proximityUrl = new URL(virtualServiceConfig.proximityUrl)
+const pathName = proximityUrl.pathname
+
+
+app.use(pathName, async (req, res, next) => {
   try {
     const response = await axios.post(
       'http://localhost:8181/v1/data/play',
-      {input: {path: req.url}}
+      {input: {path: req.path}}
     )
-    if(response.data.result.allow) {
-        const finalResponse = await axios({
-          method: req.method,
-          url: `https://run.mocky.io/v3/52e01cfa-98a5-4408-b933-7efb3a22c1f7`
-       })
-       res.send(finalResponse.data)
+    if(response.data.result.allow) { 
+      next()
     } else {
       res.sendStatus(401)
     }
@@ -25,16 +25,16 @@ app.use('/pay', async (req, res, next) => {
 })
 
 
+app.use(pathName, createProxyMiddleware({ 
+  pathRewrite: { [`^${pathName}`] : '/'},
+  target: virtualServiceConfig.targetUrl, 
+  changeOrigin: true,
+  secure:false,
+}))
+
 
 const startExpress = () => {
   app.listen(8182, () => console.log('Listening on port 8182'))
 }
 
-
 module.exports = startExpress
-
-
-
-// get the request
-// policy check
-// pass to actual service
