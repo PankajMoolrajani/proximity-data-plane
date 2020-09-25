@@ -64,7 +64,9 @@ const initilizeMiddlewares = async () => {
             virtualServiceId: config.virtualService.id,
             virtualServiceRevisionId: virtualService.id,
             policyId: decision.policyId,
+            policyName: decision.policy.name,
             policyRevisionId: decision.id,
+            policyRevisionName: decision.name,
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
             req: {
