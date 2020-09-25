@@ -1,78 +1,136 @@
 const express = require('express')
 const axios = require('axios')
+const querystring = require('querystring')
+const { createProxyMiddleware } = require('http-proxy-middleware')
+const bodyParser = require('body-parser')
+const { sendToQueue } = require('./libs/mq/mq.lib')
 const app = express()
- 
-app.use('/', async (req, res, next) => { 
-  const request = req.query
-  console.log(req.url)
-  try {
-    const response = await axios.post(
-      'http://localhost:8181/v1/data/proximity',
-      { input: {path: req.url} }
-    )
-    if(response.data.result.allow) {
-      next()
-    } else {
-      res.sendStatus(401)
+
+
+const initilizeMiddlewares = async () => {
+  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
+  const config = require('./dp/config.json')
+  const virtualService = config.virtualService.currentRevision.virtualService
+  const proximityUrl = new URL(virtualService.proximityUrl)
+  const pathName = proximityUrl.pathname
+
+  
+  app.use(pathName, async (req, res, next) => {
+    const policies = config.policies
+    const decisions = []
+    try {
+      await Promise.all(
+        policies.map(async (policy) => {
+          const response = await axios.post(
+            `http://localhost:8181/v1/data/${policy.packageName}`,
+            {
+              input: {
+                app: req.app,
+                baseUrl: req.baseUrl,
+                body: req.body,
+                cookies: req.cookies,
+                fresh: req.fresh,
+                hostname: req.hostname,
+                ip: req.ip,
+                ips: req.ips,
+                originalUrl: req.originalUrl,
+                params: req.params,
+                path: req.path,
+                protocol: req.protocol,
+                query: req.query,
+                route: req.route,
+                secure: req.secure,
+                signedCookies: req.signedCookies,
+                stale: req.stale,
+                subdomains: req.subdomains,
+                xhr: req.xhr
+              }
+            }
+          )
+          if (response.data.result) {
+            decisions.push({
+              ...policy,
+              allow: response.data.result.allow
+            })
+          }
+        })
+      )
+      let isAllowed = true
+      decisions.map(decision => {
+         isAllowed = decision.allow && isAllowed
+         sendToQueue('LOGS', {
+           type: decision.enforcementMode === 'LEARNING' ? 'ACCESS_LOG' : 'PROXIMITY_DECISION',
+           data: {
+            virtualServiceId: config.virtualService.id,
+            virtualServiceRevisionId: virtualService.id,
+            policyId: decision.policyId,
+            policyName: decision.policy.name,
+            policyRevisionId: decision.id,
+            policyRevisionName: decision.name,
+            policyType: decision.policy.type,
+            enforcementMode: decision.enforcementMode,
+            req: {
+              headers: req.headers, 
+              data: {
+                body: req.body,
+                query: req.query
+              },
+            },
+            decision: {
+              allow: decision.allow
+            }
+           },
+           headers: {
+            org_id: process.env.ORG_ID,
+            app_id: 'node-red',
+            app_secret: 'automatestuff'
+           }
+         })
+      })
+      if(isAllowed) {
+        next()
+      } else {
+        res.sendStatus(401)
+      }
+    } catch (error) {
+      console.log(error)
+      res.sendStatus(500)
     }
-  } catch (error) {
-    console.log(error)
-    res.sendStatus(500)
-  } 
-})
+  })
 
+  app.use(
+    pathName,
+    createProxyMiddleware({
+      pathRewrite: { [`^${pathName}`]: '/' },
+      target: virtualService.targetUrl,
+      changeOrigin: true,
+      secure: false,
+      onProxyReq: (proxyReq, req) => {
+        if (!req.body || !Object.keys(req.body).length) {
+          return
+        }
 
-app.get('/get/invoices', async (req,res) => {
-  //Policy Passed, Fetch Invoice logic go here
-  const invoice = {
-    "DueDate": "2013-02-15",
-    "Balance": 1990.19,
-    "DocNumber": "SAMP001",
-    "Status": "Payable",
-    "Line": [
-      {
-        "Description": "Sample Expense",
-        "Amount": 500,
-        "DetailType": "ExpenseDetail",
-        "ExpenseDetail": {
-          "Customer": {
-            "value": "ABC123",
-            "name": "Sample Customer"
-          },
-          "Ref": {
-            "value": "DEF234",
-            "name": "Sample Construction"
-          },
-          "Account": {
-            "value": "EFG345",
-            "name": "Fuel"
-          },
-          "LineStatus": "Billable"
+        const contentType = proxyReq.getHeader('Content-Type')
+        const writeBody = (bodyData) => {
+          proxyReq.setHeader('Content-Length', Buffer.byteLength(bodyData))
+          proxyReq.write(bodyData)
+        }
+
+        if (contentType === 'application/json') {
+          writeBody(JSON.stringify(req.body))
+        }
+
+        if (contentType === 'application/x-www-form-urlencoded') {
+          writeBody(querystring.stringify(req.body))
         }
       }
-    ],
-    "Vendor": {
-      "value": "GHI456",
-      "name": "Sample Bank"
-    },
-    "APRef": {
-      "value": "HIJ567",
-      "name": "Accounts Payable"
-    },
-    "TotalAmt": 1990.19
-  }
-  res.send(JSON.stringify(invoice))
-})
+    })
+  )
+}
 
 const startExpress = () => {
+  initilizeMiddlewares()
   app.listen(8182, () => console.log('Listening on port 8182'))
 }
 
-
 module.exports = startExpress
-
-
-
-// get the request
-// policy check
-// pass to actual service

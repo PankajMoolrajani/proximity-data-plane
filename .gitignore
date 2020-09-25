@@ -11,6 +11,7 @@ node_modules
 
 # misc
 app/dp/policies/*
+app/dp/config.json
 .DS_Store
 .env
 npm-debug.log*
