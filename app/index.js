@@ -130,7 +130,7 @@ const initilizeMiddlewares = async () => {
 
 const startExpress = () => {
   initilizeMiddlewares()
-  app.listen(8182, () => console.log('Listening on port 8182'))
+  app.listen(process.env.PORT, () => console.log('Listening...'))
 }
 
 module.exports = startExpress
