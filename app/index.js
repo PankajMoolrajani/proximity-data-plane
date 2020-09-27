@@ -25,6 +25,7 @@ const initilizeMiddlewares = async () => {
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
               input: {
+                headers: req.headers,
                 app: req.app,
                 baseUrl: req.baseUrl,
                 body: req.body,
@@ -70,11 +71,26 @@ const initilizeMiddlewares = async () => {
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
             req: {
-              headers: req.headers, 
-              data: {
-                body: req.body,
-                query: req.query
-              },
+              headers: req.headers,  
+              app: req.app,
+              baseUrl: req.baseUrl,
+              body: req.body,
+              cookies: req.cookies,
+              fresh: req.fresh,
+              hostname: req.hostname,
+              ip: req.ip,
+              ips: req.ips,
+              originalUrl: req.originalUrl,
+              params: req.params,
+              path: req.path,
+              protocol: req.protocol,
+              query: req.query,
+              route: req.route,
+              secure: req.secure,
+              signedCookies: req.signedCookies,
+              stale: req.stale,
+              subdomains: req.subdomains,
+              xhr: req.xhr 
             },
             decision: {
               allow: decision.allow
