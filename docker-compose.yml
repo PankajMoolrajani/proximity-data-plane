@@ -14,11 +14,8 @@ services:
         - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c4f48eb83748a
       volumes:
         - ./app:/app
-      expose:
-        - "80"
-        - "8001"
       ports:
         - "5001:5005"
         - "8181:8181"
-      # command: /bin/sleep 216000
+      command: /bin/sleep 216000
 

@@ -9,7 +9,7 @@ const app = express()
 
 const initilizeMiddlewares = async () => {
   app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
-  const config = require('./dp/config.json')
+  const config = require('./config.json')
   const virtualService = config.virtualService.currentRevision.virtualService
   const proximityUrl = new URL(virtualService.proximityUrl)
   const pathName = proximityUrl.pathname
@@ -30,6 +30,7 @@ const initilizeMiddlewares = async () => {
                 body: req.body,
                 cookies: req.cookies,
                 fresh: req.fresh,
+                headers: req.headers,
                 hostname: req.hostname,
                 ip: req.ip,
                 ips: req.ips,
