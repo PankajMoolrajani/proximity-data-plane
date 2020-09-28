@@ -4,5 +4,8 @@ default allow = false
 
 
 allow {
-	input.headers.access_token = "123a"
+	input.baseUrl = "/starwars/people"
+    input.body.access_token = "123a"
+    input.headers.access_token = "abc"
+    input.headers.user.role = "starwars_fan"
 }

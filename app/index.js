@@ -16,8 +16,10 @@ const initilizeMiddlewares = async () => {
 
   
   app.use(pathName, async (req, res, next) => {
+    console.log(req.headers)
     const policies = config.policies
     const decisions = []
+    //decode access_token and save in headers.access_token [key will be automatestuff]
     try {
       await Promise.all(
         policies.map(async (policy) => {
@@ -25,7 +27,6 @@ const initilizeMiddlewares = async () => {
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
               input: {
-                headers: req.headers,
                 app: req.app,
                 baseUrl: req.baseUrl,
                 body: req.body,
@@ -61,7 +62,7 @@ const initilizeMiddlewares = async () => {
       decisions.map(decision => {
          isAllowed = decision.allow && isAllowed
          sendToQueue('LOGS', {
-           type: decision.enforcementMode === 'LEARNING' ? 'ACCESS_LOG' : 'PROXIMITY_DECISION',
+           type: decision.enforcementMode === 'LEARNING' ? 'PROXIMITY_ACCESS_LOG' : 'PROXIMITY_DECISION_LOG',
            data: {
             virtualServiceId: config.virtualService.id,
             virtualServiceRevisionId: virtualService.id,
@@ -72,12 +73,12 @@ const initilizeMiddlewares = async () => {
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
             req: {
-              headers: req.headers,  
               app: req.app,
               baseUrl: req.baseUrl,
               body: req.body,
               cookies: req.cookies,
               fresh: req.fresh,
+              headers: req.headers, 
               hostname: req.hostname,
               ip: req.ip,
               ips: req.ips,
