@@ -7,19 +7,15 @@ services:
       image: mxr-proximity-dp
       container_name: mxr-proximity-dp
       environment:
-        - PROXIMITY_GRAPHQL_URL=https://graphql-test.monoxor.com/graphql/proximity/protected
-        - ORG_ID=5e80d57a2e6f76a42a87f595
-        - VIRTUAL_SERVICE_ID=5f609d1d8db082799dd78ba7
-        - VIRUTAL_SERVICE_AUTH_KEY=5516b5186286052800dd6b81dcf4f7b05ea972068d72dd12d2ed86b0919ee551
+        - PORT=5005
+        - PROXIMITY_GRAPHQL_URL=https://graphql-prod.monoxor.com/graphql/proximity/protected
+        - ORG_ID=5f32573f9ec86e0a3577882e
+        - VIRTUAL_SERVICE_ID=5f6dd127baea82027702d627
+        - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c4f48eb83748a
       volumes:
         - ./app:/app
-      expose:
-        - "80"
-        - "8001"
       ports:
-        - "8081:8080"
-        - "8082:80"
+        - "5001:5005"
         - "8181:8181"
-        - "8182:8182"
-      # command: /bin/sleep 216000
+      command: /bin/sleep 216000
 

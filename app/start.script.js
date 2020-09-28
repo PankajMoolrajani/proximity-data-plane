@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
-const startExpress = require('../index')
-const axios = require('../libs/axios/axios.lib')
+const startExpress = require('./index')
+const axios = require('./libs/axios/axios.lib')
 const VIRTUAL_SERVICE_ID = process.env.VIRTUAL_SERVICE_ID
 const VIRUTAL_SERVICE_AUTH_KEY = process.env.VIRUTAL_SERVICE_AUTH_KEY
 
@@ -145,9 +145,8 @@ const writePolicies = async () => {
 const startOPA = () => {
   console.log('start opa')
   const { exec } = require('child_process')
-  // exec('nohup /app/dp/start.sh & ', (err, stdout, stderr) => {
   exec(
-    'nohup /app/dp/opa run --server --log-level debug /app/dp/policies/* & ',
+    'nohup /app/opa run --server --log-level debug /app/policies/* & ',
     (err, stdout, stderr) => {
       console.log('executed')
       if (err) {
