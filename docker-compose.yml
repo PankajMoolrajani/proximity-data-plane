@@ -3,12 +3,12 @@ services:
   mxr-proximity-dp:
       build:
         context: .
-        dockerfile: proximity-dp.dockerfile
+        # dockerfile: proximity-dp.dockerfile
       image: mxr-proximity-dp
       container_name: mxr-proximity-dp
       environment:
         - PORT=5005
-        - PROXIMITY_GRAPHQL_URL=https://graphql-prod.monoxor.com/graphql/proximity/protected
+        # - PROXIMITY_GRAPHQL_URL=https://graphql-prod.monoxor.com/graphql/proximity/protected
         - ORG_ID=5f32573f9ec86e0a3577882e
         - VIRTUAL_SERVICE_ID=5f6dd127baea82027702d627
         - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c4f48eb83748a
@@ -16,6 +16,6 @@ services:
         - ./app:/app
       ports:
         - "5001:5005"
-        - "8181:8181"
-      command: /bin/sleep 216000
+        # - "8181:8181"
+      # command: /bin/sleep 216000
 
