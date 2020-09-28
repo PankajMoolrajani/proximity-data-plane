@@ -10,8 +10,8 @@ node_modules
 /build
 
 # misc
-app/dp/policies/*
-app/dp/config.json
+app/policies/*
+app/config.json
 .DS_Store
 .env
 npm-debug.log*

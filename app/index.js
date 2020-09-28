@@ -1,9 +1,11 @@
 const express = require('express')
 const axios = require('axios')
+const jwt = require('jsonwebtoken')
 const querystring = require('querystring')
 const { createProxyMiddleware } = require('http-proxy-middleware')
 const bodyParser = require('body-parser')
 const { sendToQueue } = require('./libs/mq/mq.lib')
+const jwtsecret = 'automatestuff'
 const app = express()
 
 
@@ -16,7 +18,14 @@ const initilizeMiddlewares = async () => {
 
   
   app.use(pathName, async (req, res, next) => {
-    console.log(req.headers)
+    let updateHeaders = req.headers
+    if(req.headers.access_token) {
+      const decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
+      updateHeaders = {
+        ...updateHeaders,
+        ...decodedTokenData
+      }
+    }
     const policies = config.policies
     const decisions = []
     //decode access_token and save in headers.access_token [key will be automatestuff]
@@ -32,7 +41,7 @@ const initilizeMiddlewares = async () => {
                 body: req.body,
                 cookies: req.cookies,
                 fresh: req.fresh,
-                headers: req.headers,
+                headers: updateHeaders,
                 hostname: req.hostname,
                 ip: req.ip,
                 ips: req.ips,
@@ -78,7 +87,7 @@ const initilizeMiddlewares = async () => {
               body: req.body,
               cookies: req.cookies,
               fresh: req.fresh,
-              headers: req.headers, 
+              headers: updateHeaders, 
               hostname: req.hostname,
               ip: req.ip,
               ips: req.ips,
