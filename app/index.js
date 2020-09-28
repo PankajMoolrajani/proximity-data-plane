@@ -7,6 +7,7 @@ const bodyParser = require('body-parser')
 const { sendToQueue } = require('./libs/mq/mq.lib')
 const jwtsecret = 'automatestuff'
 const app = express()
+const modifyResponse  = require('node-http-proxy-json') 
 
 
 const initilizeMiddlewares = async () => {
@@ -28,7 +29,6 @@ const initilizeMiddlewares = async () => {
     }
     const policies = config.policies
     const decisions = []
-    //decode access_token and save in headers.access_token [key will be automatestuff]
     try {
       await Promise.all(
         policies.map(async (policy) => {
@@ -150,6 +150,11 @@ const initilizeMiddlewares = async () => {
         if (contentType === 'application/x-www-form-urlencoded') {
           writeBody(querystring.stringify(req.body))
         }
+      },
+      onProxyRes: (proxyRes, req, res) => {
+        modifyResponse(res, proxyRes.headers['content-encoding'], function(body) {
+          console.log(body)
+        })
       }
     })
   )
