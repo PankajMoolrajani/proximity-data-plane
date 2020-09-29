@@ -176,7 +176,7 @@ const initilizeMiddlewares = async () => {
             enforcementMode: decision.enforcementMode,
             res: {
               headers: decodedTokenData,
-              body: body
+              data: body
             },
             decision: {
               allow: decision.allow
