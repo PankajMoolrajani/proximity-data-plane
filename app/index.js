@@ -226,11 +226,16 @@ const initilizeMiddlewares = async () => {
       },
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
-          const response = await applyPoliciesOnBody(body)
-          if(response.isAllowed) {
-            body = response.filteredData 
-          } else {
-            body = null
+          const policies = config.policies.filter((policy) =>
+            policy.policy.displayName.includes('EGRESS')
+          )
+          if(policies.length > 0) {
+            const response = await applyPoliciesOnBody(body)
+            if(response.isAllowed) {
+              body = response.filteredData 
+            } else {
+              body = null
+            } 
           } 
           return body
         })
