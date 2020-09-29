@@ -1,21 +1,31 @@
 version: "3.3"
 services:
-  mxr-proximity-dp:
-      build:
-        context: .
-        # dockerfile: proximity-dp.dockerfile
-      image: mxr-proximity-dp
-      container_name: mxr-proximity-dp
-      environment:
-        - PORT=5005
-        # - PROXIMITY_GRAPHQL_URL=https://graphql-prod.monoxor.com/graphql/proximity/protected
-        - ORG_ID=5f32573f9ec86e0a3577882e
-        - VIRTUAL_SERVICE_ID=5f6dd127baea82027702d627
-        - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c4f48eb83748a
-      volumes:
-        - ./app:/app
-      ports:
-        - "5001:5005"
-        # - "8181:8181"
-      # command: /bin/sleep 216000
+  mxr-proximity-users-search-api:
+    build:
+      context: .
+    image: mxr-proximity-users-search-api
+    container_name: mxr-proximity-users-search-api
+    environment:
+      - ORG_ID=5f32573f9ec86e0a3577882e
+      - VIRTUAL_SERVICE_ID=5f73006688d7f0801381b566
+      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
+    volumes:
+      - ./app:/app
+    ports:
+      - "5001:5005"
+    # command: /bin/sleep 216000
+  mxr-proximity-user-api:
+    build:
+      context: .
+    image: mxr-proximity-user-api
+    container_name: mxr-proximity-user-api
+    environment:
+      - ORG_ID=5f32573f9ec86e0a3577882e
+      - VIRTUAL_SERVICE_ID=5f7344b51dd57ac5a70bf560
+      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
+    volumes:
+      - ./app:/app
+    ports:
+      - "5002:5005"
+    # command: /bin/sleep 216000
 
