@@ -7,7 +7,7 @@ const bodyParser = require('body-parser')
 const { sendToQueue } = require('./libs/mq/mq.lib')
 const jwtsecret = 'automatestuff'
 const app = express()
-const modifyResponse  = require('node-http-proxy-json') 
+const modifyResponse = require('node-http-proxy-json')
 
 
 const initilizeMiddlewares = async () => {
@@ -16,18 +16,20 @@ const initilizeMiddlewares = async () => {
   const virtualService = config.virtualService.currentRevision.virtualService
   const proximityUrl = new URL(virtualService.proximityUrl)
   const pathName = proximityUrl.pathname
+  let decodedTokenData
 
-  
   app.use(pathName, async (req, res, next) => {
     let updateHeaders = req.headers
-    if(req.headers.access_token) {
-      const decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
+    if (req.headers.access_token) {
+      decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
       updateHeaders = {
         ...updateHeaders,
         ...decodedTokenData
       }
     }
-    const policies = config.policies
+    const policies = config.policies.filter((policy) =>
+      policy.policy.displayName.includes('INGRESS')
+    )
     const decisions = []
     try {
       await Promise.all(
@@ -68,11 +70,14 @@ const initilizeMiddlewares = async () => {
         })
       )
       let isAllowed = true
-      decisions.map(decision => {
-         isAllowed = decision.allow && isAllowed
-         sendToQueue('LOGS', {
-           type: decision.enforcementMode === 'LEARNING' ? 'PROXIMITY_ACCESS_LOG' : 'PROXIMITY_DECISION_LOG',
-           data: {
+      decisions.map((decision) => {
+        isAllowed = decision.allow && isAllowed
+        sendToQueue('LOGS', {
+          type:
+            decision.enforcementMode === 'LEARNING'
+              ? 'PROXIMITY_ACCESS_LOG'
+              : 'PROXIMITY_DECISION_LOG',
+          data: {
             virtualServiceId: config.virtualService.id,
             virtualServiceRevisionId: virtualService.id,
             policyId: decision.policyId,
@@ -87,7 +92,7 @@ const initilizeMiddlewares = async () => {
               body: req.body,
               cookies: req.cookies,
               fresh: req.fresh,
-              headers: updateHeaders, 
+              headers: updateHeaders,
               hostname: req.hostname,
               ip: req.ip,
               ips: req.ips,
@@ -101,20 +106,20 @@ const initilizeMiddlewares = async () => {
               signedCookies: req.signedCookies,
               stale: req.stale,
               subdomains: req.subdomains,
-              xhr: req.xhr 
+              xhr: req.xhr
             },
             decision: {
               allow: decision.allow
             }
-           },
-           headers: {
+          },
+          headers: {
             org_id: process.env.ORG_ID,
             app_id: 'node-red',
             app_secret: 'automatestuff'
-           }
-         })
+          }
+        })
       })
-      if(isAllowed) {
+      if (isAllowed) {
         next()
       } else {
         res.sendStatus(401)
@@ -124,6 +129,74 @@ const initilizeMiddlewares = async () => {
       res.sendStatus(500)
     }
   })
+
+  const applyPoliciesOnBody = async (body) => {
+    const policies = config.policies.filter((policy) =>
+      policy.policy.displayName.includes('EGRESS')
+    )
+    const decisions = []
+    let filteredData
+    try {
+      await Promise.all(
+        policies.map(async (policy) => {
+          const response = await axios.post(
+            `http://localhost:8181/v1/data/${policy.packageName}`,
+            {
+              input: {
+                headers: decodedTokenData,
+                data: body
+              }
+            }
+          )
+          if (response.data.result) {
+            decisions.push({
+              ...policy,
+              allow: response.data.result.allow
+            })
+            filteredData = response.data.result.filteredResponse
+          }
+        })
+      )
+      let isAllowed = true
+      decisions.map((decision) => {
+        isAllowed = decision.allow && isAllowed
+        sendToQueue('LOGS', {
+          type:
+            decision.enforcementMode === 'LEARNING'
+              ? 'PROXIMITY_ACCESS_LOG'
+              : 'PROXIMITY_DECISION_LOG',
+          data: {
+            virtualServiceId: config.virtualService.id,
+            virtualServiceRevisionId: virtualService.id,
+            policyId: decision.policyId,
+            policyName: decision.policy.name,
+            policyRevisionId: decision.id,
+            policyRevisionName: decision.name,
+            policyType: decision.policy.type,
+            enforcementMode: decision.enforcementMode,
+            res: {
+              headers: decodedTokenData,
+              body: body
+            },
+            decision: {
+              allow: decision.allow
+            }
+          },
+          headers: {
+            org_id: process.env.ORG_ID,
+            app_id: 'node-red',
+            app_secret: 'automatestuff'
+          }
+        })
+      })
+      return {
+        isAllowed: isAllowed,
+        filteredData: filteredData
+      }
+    } catch (e) {
+      console.log(e)
+    }
+  }
 
   app.use(
     pathName,
@@ -151,10 +224,17 @@ const initilizeMiddlewares = async () => {
           writeBody(querystring.stringify(req.body))
         }
       },
-      onProxyRes: (proxyRes, req, res) => {
-        modifyResponse(res, proxyRes.headers['content-encoding'], function(body) {
-          console.log(body)
+      onProxyRes: async (proxyRes, req, res) => {
+        modifyResponse(res, proxyRes, async function (body) {
+          const response = await applyPoliciesOnBody(body)
+          if(response.isAllowed) {
+            body = response.filteredData 
+          } else {
+            body = null
+          } 
+          return body
         })
+      
       }
     })
   )
