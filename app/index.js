@@ -1,5 +1,6 @@
 const express = require('express')
 const axios = require('axios')
+var cors = require('cors')
 const jwt = require('jsonwebtoken')
 const querystring = require('querystring')
 const { createProxyMiddleware } = require('http-proxy-middleware')
@@ -7,6 +8,8 @@ const bodyParser = require('body-parser')
 const { sendToQueue } = require('./libs/mq/mq.lib')
 const jwtsecret = 'automatestuff'
 const app = express()
+app.use(cors())
+
 const modifyResponse = require('node-http-proxy-json')
 
 
@@ -20,6 +23,7 @@ const initilizeMiddlewares = async () => {
 
   app.use(pathName, async (req, res, next) => {
     let updateHeaders = req.headers
+    console.log(updateHeaders)
     if (req.headers.access_token) {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
       updateHeaders = {
