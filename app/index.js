@@ -23,7 +23,6 @@ const initilizeMiddlewares = async () => {
 
   app.use(pathName, async (req, res, next) => {
     let updateHeaders = req.headers
-    console.log(updateHeaders)
     if (req.headers.access_token) {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
       updateHeaders = {
@@ -65,6 +64,8 @@ const initilizeMiddlewares = async () => {
               }
             }
           )
+          console.log('policy res')
+          console.log(response)
           if (response.data.result) {
             decisions.push({
               ...policy,
@@ -129,12 +130,13 @@ const initilizeMiddlewares = async () => {
         res.sendStatus(401)
       }
     } catch (error) {
-      console.log(error)
-      res.sendStatus(500)
+      // console.log(error)
+      // res.sendStatus(500)
     }
   })
 
   const applyPoliciesOnBody = async (body) => {
+    console.log(body)
     const policies = config.policies.filter((policy) =>
       policy.policy.displayName.includes('EGRESS')
     )
@@ -152,6 +154,7 @@ const initilizeMiddlewares = async () => {
               }
             }
           )
+          console.log(response)
           if (response.data.result) {
             decisions.push({
               ...policy,
@@ -198,7 +201,7 @@ const initilizeMiddlewares = async () => {
         filteredData: filteredData
       }
     } catch (e) {
-      console.log(e)
+      // console.log(e)
     }
   }
 
@@ -236,7 +239,7 @@ const initilizeMiddlewares = async () => {
           if(policies.length > 0) {
             const response = await applyPoliciesOnBody(body)
             if(response.isAllowed) {
-              body = response.filteredData 
+              body = {...body, ...response.filteredData}
             } else {
               body = null
             } 
