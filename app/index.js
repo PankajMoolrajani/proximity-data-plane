@@ -61,7 +61,7 @@ const initilizeMiddlewares = async () => {
       data: {
         virtualServiceId: config.virtualService.id,
         virtualServiceRevisionId: virtualService.id,
-        req: generateReqData(req) 
+        req: generateReqData(req, updateHeaders) 
       },
       headers: {
         org_id: process.env.ORG_ID,
@@ -110,7 +110,7 @@ const initilizeMiddlewares = async () => {
             policyRevisionName: decision.name,
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
-            req: generateReqData(req),
+            req: generateReqData(req, updateHeaders),
             decision: {
               allow: decision.allow
             }
