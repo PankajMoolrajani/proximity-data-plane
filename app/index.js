@@ -12,9 +12,34 @@ app.use(cors())
 
 const modifyResponse = require('node-http-proxy-json')
 
+const generateReqData = (req, updateHeaders=null) => {
+  return {
+    app: req.app,
+    baseUrl: req.baseUrl,
+    body: req.body,
+    cookies: req.cookies,
+    fresh: req.fresh,
+    headers: updateHeaders,
+    hostname: req.hostname,
+    ip: req.ip,
+    ips: req.ips,
+    originalUrl: req.originalUrl,
+    params: req.params,
+    path: req.path,
+    protocol: req.protocol,
+    query: req.query,
+    route: req.route,
+    secure: req.secure,
+    signedCookies: req.signedCookies,
+    stale: req.stale,
+    subdomains: req.subdomains,
+    xhr: req.xhr
+  }
+}
+
 
 const initilizeMiddlewares = async () => {
-  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
+  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())  
   const config = require('./config.json')
   const virtualService = config.virtualService.currentRevision.virtualService
   const proximityUrl = new URL(virtualService.proximityUrl)
@@ -30,6 +55,21 @@ const initilizeMiddlewares = async () => {
         ...decodedTokenData
       }
     }
+    //Send Access Logs
+    sendToQueue('LOGS', {
+      type: 'PROXIMITY_ACCESS_LOG',
+      data: {
+        virtualServiceId: config.virtualService.id,
+        virtualServiceRevisionId: virtualService.id,
+        req: generateReqData(req, updateHeaders) 
+      },
+      headers: {
+        org_id: process.env.ORG_ID,
+        app_id: 'node-red',
+        app_secret: 'automatestuff'
+      }
+    })
+
     const policies = config.policies.filter((policy) =>
       policy.policy.displayName.includes('INGRESS')
     )
@@ -40,32 +80,11 @@ const initilizeMiddlewares = async () => {
           const response = await axios.post(
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
-              input: {
-                app: req.app,
-                baseUrl: req.baseUrl,
-                body: req.body,
-                cookies: req.cookies,
-                fresh: req.fresh,
-                headers: updateHeaders,
-                hostname: req.hostname,
-                ip: req.ip,
-                ips: req.ips,
-                originalUrl: req.originalUrl,
-                params: req.params,
-                path: req.path,
-                protocol: req.protocol,
-                query: req.query,
-                route: req.route,
-                secure: req.secure,
-                signedCookies: req.signedCookies,
-                stale: req.stale,
-                subdomains: req.subdomains,
-                xhr: req.xhr
-              }
+              input: generateReqData(req, updateHeaders)
             }
           )
           console.log('policy res')
-          console.log(response)
+          console.log(response.data)
           if (response.data.result) {
             decisions.push({
               ...policy,
@@ -91,28 +110,7 @@ const initilizeMiddlewares = async () => {
             policyRevisionName: decision.name,
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
-            req: {
-              app: req.app,
-              baseUrl: req.baseUrl,
-              body: req.body,
-              cookies: req.cookies,
-              fresh: req.fresh,
-              headers: updateHeaders,
-              hostname: req.hostname,
-              ip: req.ip,
-              ips: req.ips,
-              originalUrl: req.originalUrl,
-              params: req.params,
-              path: req.path,
-              protocol: req.protocol,
-              query: req.query,
-              route: req.route,
-              secure: req.secure,
-              signedCookies: req.signedCookies,
-              stale: req.stale,
-              subdomains: req.subdomains,
-              xhr: req.xhr
-            },
+            req: generateReqData(req, updateHeaders),
             decision: {
               allow: decision.allow
             }
@@ -130,8 +128,8 @@ const initilizeMiddlewares = async () => {
         res.sendStatus(401)
       }
     } catch (error) {
-      // console.log(error)
-      // res.sendStatus(500)
+      console.log(error)
+      res.sendStatus(500)
     }
   })
 
@@ -154,7 +152,7 @@ const initilizeMiddlewares = async () => {
               }
             }
           )
-          console.log(response)
+          console.log(response.data)
           if (response.data.result) {
             decisions.push({
               ...policy,
@@ -183,7 +181,10 @@ const initilizeMiddlewares = async () => {
             enforcementMode: decision.enforcementMode,
             res: {
               headers: decodedTokenData,
-              data: body
+              data: {
+                ...body,
+                ...filteredData
+              }
             },
             decision: {
               allow: decision.allow
@@ -233,6 +234,22 @@ const initilizeMiddlewares = async () => {
       },
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
+          sendToQueue('LOGS', {
+            type: 'PROXIMITY_ACCESS_LOG',
+            data: {
+              virtualServiceId: config.virtualService.id,
+              virtualServiceRevisionId: virtualService.id,
+              res: {
+                headers: decodedTokenData,
+                data: body
+              }
+            },
+            headers: {
+              org_id: process.env.ORG_ID,
+              app_id: 'node-red',
+              app_secret: 'automatestuff'
+            }
+          })
           const policies = config.policies.filter((policy) =>
             policy.policy.displayName.includes('EGRESS')
           )
@@ -246,15 +263,16 @@ const initilizeMiddlewares = async () => {
           } 
           return body
         })
-      
       }
     })
   )
 }
 
+
 const startExpress = () => {
   initilizeMiddlewares()
   app.listen(process.env.PORT, () => console.log('Listening...'))
 }
+
 
 module.exports = startExpress

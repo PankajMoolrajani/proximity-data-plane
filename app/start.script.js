@@ -7,6 +7,8 @@ const VIRUTAL_SERVICE_AUTH_KEY = process.env.VIRUTAL_SERVICE_AUTH_KEY
 
 
 const pullConfig = async () => {
+
+  //Pull Virtual Service
   const query = `
     query($vsId: String!, $vsAuthKey: String!) {
       virtualServiceByIdAndAuthKey(vsId: $vsId, vsAuthKey: $vsAuthKey) {
@@ -51,6 +53,42 @@ const pullConfig = async () => {
   const policiesMeta =
     virtualServiceByIdAndAuthKey.currentRevision.virtualService.policiesMetadata
 
+
+  // //Pull VS Secrets 
+  // const vsSecretQuery = `
+  //   query($query: JSON) {
+  //     vsSecretBySearch(query: $query, limit:${100}) {
+  //       count
+  //       data {
+  //         id
+  //         from
+  //         tos
+  //         secret
+  //       }
+  //     }
+  //   }
+  // `
+  // const vsSecretVarialbles = {
+  //   query: {
+  //     $or: [
+  //       { to: VIRTUAL_SERVICE_ID },
+  //       { from: VIRTUAL_SERVICE_ID }
+  //     ]
+  //   }
+  // }
+
+  // const vsSecrets = await axios.post(null, {
+  //   query: vsSecretQuery,
+  //   variables: vsSecretVarialbles
+  // })
+  
+  // if(vsSecrets && vsSecrets.data.data.vsSecretBySearch.data.length > 0)
+  // fs.writeFileSync(
+  //   path.resolve(__dirname, `./secrets.json`),
+  //   JSON.stringify(vsSecrets.data.data.vsSecretBySearch.data)
+  // )
+
+  // Pull Policies
   const policies = []
   await Promise.all(
     policiesMeta.map(async (policyMeta) => {
