@@ -7,7 +7,7 @@ services:
     container_name: mxr-proximity-users-search-api
     environment:
       - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f73006688d7f0801381b566
+      - VIRTUAL_SERVICE_ID=5f8fee26f29bf149fe8c6e74
       - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
     # volumes:
     #   - ./app:/app
@@ -21,7 +21,7 @@ services:
     container_name: mxr-proximity-user-api
     environment:
       - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f7344b51dd57ac5a70bf560
+      - VIRTUAL_SERVICE_ID=5f8fee73f29bf10d7c8c6e76
       - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
     # volumes:
     #   - ./app:/app
@@ -35,7 +35,7 @@ services:
     container_name: mxr-proximity-wallet-api
     environment:
       - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f73ef811dd57a9a940bf59e
+      - VIRTUAL_SERVICE_ID=5f8feeecf29bf157278c6e78
       - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
     # volumes:
     #   - ./app:/app
@@ -49,7 +49,7 @@ services:
     container_name: mxr-proximity-company-api
     environment:
       - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f73efc51dd57ad7710bf5a0
+      - VIRTUAL_SERVICE_ID=5f8fef3bf29bf158868c6e7a
       - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
     # volumes:
     #   - ./app:/app
@@ -63,7 +63,7 @@ services:
     container_name: mxr-proximity-transfer-api
     environment:
       - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f745ad3bd9a3c2259d15b1a
+      - VIRTUAL_SERVICE_ID=5f8f5067f29bf14b118c692c
       - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
     # volumes:
     #   - ./app:/app
