@@ -97,7 +97,7 @@ const initilizeMiddlewares = async () => {
       decisions.map((decision) => {
         if(decision.enforcementMode !== 'PASSIVE') { // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
-        }        
+        }
         sendToQueue('LOGS', {
           type:
             decision.enforcementMode === 'LEARNING'
@@ -168,7 +168,7 @@ const initilizeMiddlewares = async () => {
       decisions.map((decision) => {
         if(decision.enforcementMode !== 'PASSIVE') { // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
-        } 
+        }
         sendToQueue('LOGS', {
           type:
             decision.enforcementMode === 'LEARNING'
