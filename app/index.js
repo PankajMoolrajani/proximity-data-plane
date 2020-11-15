@@ -270,6 +270,11 @@ const initilizeMiddlewares = async () => {
       }
     })
   )
+
+  //Health Check API 
+  app.get('/health', (req, res) => {
+    res.sendStatus(200)
+  })
 }
 
 
