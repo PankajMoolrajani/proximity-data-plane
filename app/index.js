@@ -6,11 +6,12 @@ const querystring = require('querystring')
 const { createProxyMiddleware } = require('http-proxy-middleware')
 const bodyParser = require('body-parser')
 const { sendToQueue } = require('./libs/mq/mq.lib')
+const execAllJobs = require('./jobs')
 const jwtsecret = 'automatestuff'
 const app = express()
 app.use(cors())
-
 const modifyResponse = require('node-http-proxy-json')
+
 
 const generateReqData = (req, updateHeaders=null) => {
   return {
@@ -45,7 +46,7 @@ const initilizeMiddlewares = async () => {
   const proximityUrl = new URL(virtualService.proximityUrl)
   const pathName = proximityUrl.pathname
   let decodedTokenData
-
+  let reqData
   app.use(pathName, async (req, res, next) => {
     let updateHeaders = req.headers
     if (req.headers.access_token) {
@@ -55,13 +56,14 @@ const initilizeMiddlewares = async () => {
         ...decodedTokenData
       }
     }
+    reqData = generateReqData(req, updateHeaders)
     //Send Access Logs
     sendToQueue('LOGS', {
       type: 'PROXIMITY_ACCESS_LOG',
       data: {
         virtualServiceId: config.virtualService.id,
         virtualServiceRevisionId: virtualService.id,
-        req: generateReqData(req, updateHeaders) 
+        req: reqData
       },
       headers: {
         org_id: process.env.ORG_ID,
@@ -112,7 +114,7 @@ const initilizeMiddlewares = async () => {
             policyRevisionName: decision.name,
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
-            req: generateReqData(req, updateHeaders),
+            req: reqData,
             decision: {
               allow: decision.allow
             }
@@ -190,6 +192,7 @@ const initilizeMiddlewares = async () => {
                 ...filteredData
               }
             },
+            req: reqData,
             decision: {
               allow: decision.allow
             }
@@ -246,7 +249,8 @@ const initilizeMiddlewares = async () => {
               res: {
                 headers: decodedTokenData,
                 data: body
-              }
+              },
+              req: reqData
             },
             headers: {
               org_id: process.env.ORG_ID,
@@ -278,9 +282,10 @@ const initilizeMiddlewares = async () => {
 }
 
 
-const startExpress = () => {
-  initilizeMiddlewares()
+const startExpress = async () => {
+  await initilizeMiddlewares()
   app.listen(process.env.PORT, () => console.log('Listening...'))
+  execAllJobs()
 }
 
 
