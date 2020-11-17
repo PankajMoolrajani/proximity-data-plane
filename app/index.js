@@ -13,7 +13,7 @@ app.use(cors())
 const modifyResponse = require('node-http-proxy-json')
 
 
-const generateReqData = (req, updateHeaders=null) => {
+const generateReqData = (req, updateHeaders = null) => {
   return {
     app: req.app,
     baseUrl: req.baseUrl,
@@ -40,7 +40,7 @@ const generateReqData = (req, updateHeaders=null) => {
 
 
 const initilizeMiddlewares = async () => {
-  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())  
+  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
   const config = require('./config.json')
   const virtualService = config.virtualService.currentRevision.virtualService
   const proximityUrl = new URL(virtualService.proximityUrl)
@@ -82,7 +82,9 @@ const initilizeMiddlewares = async () => {
           const response = await axios.post(
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
-              input: generateReqData(req, updateHeaders)
+              input: {
+                req: reqData
+              }
             }
           )
           console.log('policy res')
@@ -97,7 +99,8 @@ const initilizeMiddlewares = async () => {
       )
       let isAllowed = true
       decisions.map((decision) => {
-        if(decision.enforcementMode !== 'PASSIVE') { // Not to block for Passive Policies
+        if (decision.enforcementMode !== 'PASSIVE') {
+          // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
         sendToQueue('LOGS', {
@@ -137,6 +140,7 @@ const initilizeMiddlewares = async () => {
     }
   })
 
+
   const applyPoliciesOnBody = async (body) => {
     console.log(body)
     const policies = config.policies.filter((policy) =>
@@ -151,8 +155,11 @@ const initilizeMiddlewares = async () => {
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
               input: {
-                headers: decodedTokenData,
-                data: body
+                res: {
+                  body: body,
+                  headers: decodedTokenData
+                },
+                req: reqData
               }
             }
           )
@@ -168,7 +175,8 @@ const initilizeMiddlewares = async () => {
       )
       let isAllowed = true
       decisions.map((decision) => {
-        if(decision.enforcementMode !== 'PASSIVE') { // Not to block for Passive Policies
+        if (decision.enforcementMode !== 'PASSIVE') {
+          // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
         sendToQueue('LOGS', {
@@ -187,7 +195,7 @@ const initilizeMiddlewares = async () => {
             enforcementMode: decision.enforcementMode,
             res: {
               headers: decodedTokenData,
-              data: {
+              body: {
                 ...body,
                 ...filteredData
               }
@@ -212,6 +220,7 @@ const initilizeMiddlewares = async () => {
       // console.log(e)
     }
   }
+
 
   app.use(
     pathName,
@@ -248,7 +257,7 @@ const initilizeMiddlewares = async () => {
               virtualServiceRevisionId: virtualService.id,
               res: {
                 headers: decodedTokenData,
-                data: body
+                body: body
               },
               req: reqData
             },
@@ -261,21 +270,22 @@ const initilizeMiddlewares = async () => {
           const policies = config.policies.filter((policy) =>
             policy.policy.displayName.includes('EGRESS')
           )
-          if(policies.length > 0) {
+          if (policies.length > 0) {
             const response = await applyPoliciesOnBody(body)
-            if(response.isAllowed) {
-              body = {...body, ...response.filteredData}
+            if (response.isAllowed) {
+              body = { ...body, ...response.filteredData }
             } else {
               body = null
-            } 
-          } 
+            }
+          }
           return body
         })
       }
     })
   )
 
-  //Health Check API 
+
+  //Health Check API
   app.get('/health', (req, res) => {
     res.sendStatus(200)
   })

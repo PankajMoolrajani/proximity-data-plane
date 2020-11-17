@@ -16,7 +16,8 @@
     "http-proxy-middleware": "^1.0.5",
     "jsonwebtoken": "^8.5.1",
     "node-http-proxy-json": "^0.1.9",
-    "request": "^2.88.2"
+    "request": "^2.88.2",
+    "underscore": "^1.11.0"
   },
   "devDependencies": {},
   "scripts": {
