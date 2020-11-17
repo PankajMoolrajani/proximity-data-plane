@@ -62,9 +62,9 @@ const ruleRecommendationJob = async () => {
     variables: variables
   })
   const logs = response.data.data.logBySearch.data
-  const logsData = []
-  const logDataCounts = []
-  const logDataCountsMerged = []
+  let logsData = []
+  let logDataCounts = []
+  let logDataCountsMerged = []
   logs.map((log) => {
     const flattenLog = flattenObject(log.data)
     const transformedLog = {
@@ -141,11 +141,26 @@ const ruleRecommendationJob = async () => {
     }
   })
 
+  logDataCountsMerged = logDataCountsMerged.map(logDataCountMerged => {
+    const key = Object.keys(logDataCountMerged)[0]
+    const values = Object.values(logDataCountMerged)[0]
+    const sortedValues = values.sort((a,b) => {
+      if(a.count < b.count) {
+        return 1
+      } else {
+        return -1
+      }
+    })
+    return {
+      [key] : sortedValues
+    }
+  })
   //Getting Recommendations
   const sampleRequests = logs.length
   const threshold = 50 //Threshold in %
   const logDataCountsMergedReqs = logDataCountsMerged.filter(log => Object.keys(log)[0].includes('req.'))
   const logDataCountsMergedRess = logDataCountsMerged.filter(log => Object.keys(log)[0].includes('res.'))
+  //Single Value Suggestions
   logDataCountsMerged.forEach((log) => {
     const key = Object.keys(log)[0]
     const logsData = log[key]
@@ -169,6 +184,10 @@ const ruleRecommendationJob = async () => {
   console.log(JSON.stringify(logDataCountsMergedReqs))
   console.log('------------------')
   console.log(JSON.stringify(logDataCountsMergedRess))
+  //Req / Res Suggetions
+  logDataCountsMergedReqs.forEach(logDataCountsMergedReq => {
+    
+  })
   fs.writeFileSync(
     path.resolve(__dirname, './log.json'),
     JSON.stringify(logDataCountsMerged)
