@@ -8,6 +8,7 @@ const _ = require('underscore')
 const fs = require('fs')
 const path = require('path')
 
+
 pushPolicyRecommendations = async (policyRecommendation, policyIngressEgress) => {
   const query = `
     mutation($policyRecommendation: policyRecommendationInputType) {
@@ -158,8 +159,6 @@ const ruleRecommendationJob = async () => {
   //Getting Recommendations
   const sampleRequests = logs.length
   const threshold = 50 //Threshold in %
-  const logDataCountsMergedReqs = logDataCountsMerged.filter(log => Object.keys(log)[0].includes('req.'))
-  const logDataCountsMergedRess = logDataCountsMerged.filter(log => Object.keys(log)[0].includes('res.'))
   //Single Value Suggestions
   logDataCountsMerged.forEach((log) => {
     const key = Object.keys(log)[0]
@@ -177,21 +176,71 @@ const ruleRecommendationJob = async () => {
         `.split('\n').map(str => str.trim()).join('\n')
 
         const policyIngressEgress = key.includes('req') ? 'INGRESS' : 'EGRESS'
-        pushPolicyRecommendations(policyRecommendation, policyIngressEgress)
+        //pushPolicyRecommendations(policyRecommendation, policyIngressEgress)
       }
     })
   })
-  console.log(JSON.stringify(logDataCountsMergedReqs))
-  console.log('------------------')
-  console.log(JSON.stringify(logDataCountsMergedRess))
+   
   //Req / Res Suggetions
-  logDataCountsMergedReqs.forEach(logDataCountsMergedReq => {
-    
+  const logsReqRes = logs.filter(log => log.data.hasOwnProperty('req') && log.data.hasOwnProperty('res'))
+  const logsReqResFlatten = logsReqRes.map(logReqRes => ({
+    res: flattenObject(logReqRes.data.res),
+    req: flattenObject(logReqRes.data.req)
+  }))
+  const logsReqResThresold = 10
+  const resReqComparisions = []
+  logsReqResFlatten.forEach(logReqResFlatten => {
+      const response = logReqResFlatten['res']
+      const request = logReqResFlatten['req']
+      for (const requestKey in request) {
+        const requestValue = request[requestKey]
+         for (const responseKey in response) {
+           const responseValue = response[responseKey]
+           if(responseValue === requestValue) {
+            const comparisonExp = `input.req.${requestKey} == input.res.${responseKey}`
+            const findIndex = resReqComparisions.findIndex(resReqComparision => {
+              if(comparisonExp === resReqComparision.comparator) {
+                return true
+              } else {
+                false
+              }
+            })
+            if(findIndex > -1) {
+              resReqComparisions[findIndex] = {
+                ...resReqComparisions[findIndex],
+                count: resReqComparisions[findIndex].count + 1
+              }
+            } else {
+              resReqComparisions.push({
+                comparator: comparisonExp,
+                count : 1
+              })
+            }
+           }
+         }
+      }
   })
-  fs.writeFileSync(
-    path.resolve(__dirname, './log.json'),
-    JSON.stringify(logDataCountsMerged)
-  )
+
+  resReqComparisions.forEach(resReqComparision => {
+      const percentage = (resReqComparision.count * 100) / sampleRequests
+      const comparator = resReqComparision.comparator
+      if (percentage > logsReqResThresold) {
+        const policyRecommendation = `
+          package ${getRandomString(5)}
+          default allow = false
+          allow {
+            ${comparator}
+          }
+        `.split('\n').map(str => str.trim()).join('\n')
+        const policyIngressEgress = 'EGRESS'
+        pushPolicyRecommendations(policyRecommendation, policyIngressEgress)
+      }
+  })
+  // fs.writeFileSync(
+  //   path.resolve(__dirname, './log.json'),
+  //   JSON.stringify(resReqComparisions)
+  // )
 }
+
 
 module.exports = ruleRecommendationJob
