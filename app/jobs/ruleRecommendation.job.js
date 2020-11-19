@@ -176,7 +176,7 @@ const ruleRecommendationJob = async () => {
         `.split('\n').map(str => str.trim()).join('\n')
 
         const policyIngressEgress = key.includes('req') ? 'INGRESS' : 'EGRESS'
-        //pushPolicyRecommendations(policyRecommendation, policyIngressEgress)
+        pushPolicyRecommendations(policyRecommendation, policyIngressEgress)
       }
     })
   })
@@ -202,7 +202,7 @@ const ruleRecommendationJob = async () => {
               if(comparisonExp === resReqComparision.comparator) {
                 return true
               } else {
-                false
+                return false
               }
             })
             if(findIndex > -1) {
