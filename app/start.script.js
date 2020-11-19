@@ -42,7 +42,7 @@ const pullConfig = async () => {
     vsId: VIRTUAL_SERVICE_ID,
     vsAuthKey: VIRUTAL_SERVICE_AUTH_KEY
   }
-  const response = await axios.post(null, {
+  const response = await axios.post('/proximity/protected', {
     query: query,
     variables: variables
   })
@@ -134,7 +134,7 @@ const pullConfig = async () => {
       const variables = {
         id: policyMeta.id
       }
-      const response = await axios.post(null, {
+      const response = await axios.post('/proximity/protected', {
         query: query,
         variables: variables
       })

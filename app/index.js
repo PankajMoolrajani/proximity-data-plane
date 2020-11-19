@@ -6,13 +6,14 @@ const querystring = require('querystring')
 const { createProxyMiddleware } = require('http-proxy-middleware')
 const bodyParser = require('body-parser')
 const { sendToQueue } = require('./libs/mq/mq.lib')
+const execAllJobs = require('./jobs')
 const jwtsecret = 'automatestuff'
 const app = express()
 app.use(cors())
-
 const modifyResponse = require('node-http-proxy-json')
 
-const generateReqData = (req, updateHeaders=null) => {
+
+const generateReqData = (req, updateHeaders = null) => {
   return {
     app: req.app,
     baseUrl: req.baseUrl,
@@ -39,13 +40,13 @@ const generateReqData = (req, updateHeaders=null) => {
 
 
 const initilizeMiddlewares = async () => {
-  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())  
+  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
   const config = require('./config.json')
   const virtualService = config.virtualService.currentRevision.virtualService
   const proximityUrl = new URL(virtualService.proximityUrl)
   const pathName = proximityUrl.pathname
   let decodedTokenData
-
+  let reqData
   app.use(pathName, async (req, res, next) => {
     let updateHeaders = req.headers
     if (req.headers.access_token) {
@@ -55,13 +56,14 @@ const initilizeMiddlewares = async () => {
         ...decodedTokenData
       }
     }
+    reqData = generateReqData(req, updateHeaders)
     //Send Access Logs
     sendToQueue('LOGS', {
       type: 'PROXIMITY_ACCESS_LOG',
       data: {
         virtualServiceId: config.virtualService.id,
         virtualServiceRevisionId: virtualService.id,
-        req: generateReqData(req, updateHeaders) 
+        req: reqData
       },
       headers: {
         org_id: process.env.ORG_ID,
@@ -80,7 +82,9 @@ const initilizeMiddlewares = async () => {
           const response = await axios.post(
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
-              input: generateReqData(req, updateHeaders)
+              input: {
+                req: reqData
+              }
             }
           )
           console.log('policy res')
@@ -95,7 +99,10 @@ const initilizeMiddlewares = async () => {
       )
       let isAllowed = true
       decisions.map((decision) => {
-        isAllowed = decision.allow && isAllowed
+        if (decision.enforcementMode !== 'PASSIVE') {
+          // Not to block for Passive Policies
+          isAllowed = decision.allow && isAllowed
+        }
         sendToQueue('LOGS', {
           type:
             decision.enforcementMode === 'LEARNING'
@@ -110,7 +117,7 @@ const initilizeMiddlewares = async () => {
             policyRevisionName: decision.name,
             policyType: decision.policy.type,
             enforcementMode: decision.enforcementMode,
-            req: generateReqData(req, updateHeaders),
+            req: reqData,
             decision: {
               allow: decision.allow
             }
@@ -133,6 +140,7 @@ const initilizeMiddlewares = async () => {
     }
   })
 
+
   const applyPoliciesOnBody = async (body) => {
     console.log(body)
     const policies = config.policies.filter((policy) =>
@@ -147,8 +155,11 @@ const initilizeMiddlewares = async () => {
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
               input: {
-                headers: decodedTokenData,
-                data: body
+                res: {
+                  body: body,
+                  headers: decodedTokenData
+                },
+                req: reqData
               }
             }
           )
@@ -164,7 +175,10 @@ const initilizeMiddlewares = async () => {
       )
       let isAllowed = true
       decisions.map((decision) => {
-        isAllowed = decision.allow && isAllowed
+        if (decision.enforcementMode !== 'PASSIVE') {
+          // Not to block for Passive Policies
+          isAllowed = decision.allow && isAllowed
+        }
         sendToQueue('LOGS', {
           type:
             decision.enforcementMode === 'LEARNING'
@@ -181,11 +195,12 @@ const initilizeMiddlewares = async () => {
             enforcementMode: decision.enforcementMode,
             res: {
               headers: decodedTokenData,
-              data: {
+              body: {
                 ...body,
                 ...filteredData
               }
             },
+            req: reqData,
             decision: {
               allow: decision.allow
             }
@@ -205,6 +220,7 @@ const initilizeMiddlewares = async () => {
       // console.log(e)
     }
   }
+
 
   app.use(
     pathName,
@@ -241,8 +257,9 @@ const initilizeMiddlewares = async () => {
               virtualServiceRevisionId: virtualService.id,
               res: {
                 headers: decodedTokenData,
-                data: body
-              }
+                body: body
+              },
+              req: reqData
             },
             headers: {
               org_id: process.env.ORG_ID,
@@ -253,25 +270,32 @@ const initilizeMiddlewares = async () => {
           const policies = config.policies.filter((policy) =>
             policy.policy.displayName.includes('EGRESS')
           )
-          if(policies.length > 0) {
+          if (policies.length > 0) {
             const response = await applyPoliciesOnBody(body)
-            if(response.isAllowed) {
-              body = {...body, ...response.filteredData}
+            if (response.isAllowed) {
+              body = { ...body, ...response.filteredData }
             } else {
               body = null
-            } 
-          } 
+            }
+          }
           return body
         })
       }
     })
   )
+
+
+  //Health Check API
+  app.get('/health', (req, res) => {
+    res.sendStatus(200)
+  })
 }
 
 
-const startExpress = () => {
-  initilizeMiddlewares()
+const startExpress = async () => {
+  await initilizeMiddlewares()
   app.listen(process.env.PORT, () => console.log('Listening...'))
+  execAllJobs()
 }
 
 
