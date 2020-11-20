@@ -142,12 +142,16 @@ const pullConfig = async () => {
       const revision = revisions.find(
         (revision) => revision.id === policyMeta.revisionId
       )
-      const packageName = revision.policy.rules
+      if(revision.policy.type === 'AUTHZ') {
+        console.log(revision.policy.type)
+        const packageName = revision.policy.rules
         .split('\n')[0]
         .replace('package', '')
         .trim()
-      revision.enforcementMode = policyMeta.enforcementMode
-      revision.packageName = packageName
+        revision.enforcementMode = policyMeta.enforcementMode
+        revision.packageName = packageName
+      }
+      
       policies.push(revision)
     })
   )
@@ -169,9 +173,9 @@ const writePolicies = async () => {
         const name = policyRevision.policy.name
           .split(' ')
           .map((str) => str.toLowerCase())
-          .join('-')
+          .join('-') 
         fs.writeFileSync(
-          path.resolve(__dirname, `./policies/${name}.rego`),
+          path.resolve(__dirname, `./policies/${policyRevision.policy.type}/${name}.rego`),
           policyRevision.policy.rules
         )
       })
@@ -184,7 +188,7 @@ const startOPA = () => {
   console.log('start opa')
   const { exec } = require('child_process')
   exec(
-    'nohup /app/opa run --server --log-level debug /app/policies/* & ',
+    'nohup /app/opa run --server --log-level debug /app/policies/AUTHZ/* & ',
     (err, stdout, stderr) => {
       console.log('executed')
       if (err) {
