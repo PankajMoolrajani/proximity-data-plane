@@ -11,6 +11,7 @@ const jwtsecret = 'automatestuff'
 const app = express()
 app.use(cors())
 const modifyResponse = require('node-http-proxy-json')
+const https = require('https')
 
 
 const generateReqData = (req, updateHeaders = null) => {
@@ -34,7 +35,8 @@ const generateReqData = (req, updateHeaders = null) => {
     signedCookies: req.signedCookies,
     stale: req.stale,
     subdomains: req.subdomains,
-    xhr: req.xhr
+    xhr: req.xhr,
+    method: req.method
   }
 }
 
@@ -79,21 +81,48 @@ const initilizeMiddlewares = async () => {
     try {
       await Promise.all(
         policies.map(async (policy) => {
-          const response = await axios.post(
-            `http://localhost:8181/v1/data/${policy.packageName}`,
-            {
-              input: {
-                req: reqData
+          if(policy.policy.type === 'AUTHZ') {
+            const response = await axios.post(
+              `http://localhost:8181/v1/data/${policy.packageName}`,
+              {
+                input: {
+                  req: reqData
+                }
               }
+            )
+            if (response.data.result) {
+              decisions.push({
+                ...policy,
+                allow: response.data.result.allow
+              })
             }
-          )
-          console.log('policy res')
-          console.log(response.data)
-          if (response.data.result) {
-            decisions.push({
-              ...policy,
-              allow: response.data.result.allow
-            })
+          } else if(policy.policy.type === 'WAF') {
+            try {
+              const modSecurityResponse = await axios({
+                url: `https://do-prod.monoxor.com/${req.url}`,
+                method: req.method,
+                params: req.query,
+                data:  req.body,
+                httpsAgent: new https.Agent({
+                  rejectUnauthorized: false
+                })
+              })
+              throw new Error(modSecurityResponse)
+            } catch (error) {
+              if(error.response && error.response.status === 403) {
+                console.log('Denied')
+                decisions.push({
+                  ...policy,
+                  allow: false
+                })
+              } else {
+                console.log('Allowed')
+                decisions.push({
+                  ...policy,
+                  allow: true
+                })
+              } 
+            }
           }
         })
       )
@@ -142,7 +171,6 @@ const initilizeMiddlewares = async () => {
 
 
   const applyPoliciesOnBody = async (body) => {
-    console.log(body)
     const policies = config.policies.filter((policy) =>
       policy.policy.displayName.includes('EGRESS')
     )
@@ -163,7 +191,6 @@ const initilizeMiddlewares = async () => {
               }
             }
           )
-          console.log(response.data)
           if (response.data.result) {
             decisions.push({
               ...policy,
