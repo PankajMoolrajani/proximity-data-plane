@@ -123,7 +123,6 @@ const initilizeMiddlewares = async () => {
             }
           } else if(policy.policy.type === 'AUTHN') {
             const rules = JSON.parse(policy.policy.rules)
-            console.log(rules)
             if(rules.type === 'API_KEY') {
               decisions.push({
                 ...policy,
