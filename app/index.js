@@ -136,6 +136,9 @@ const initilizeMiddlewares = async () => {
             } else if(rules.type === 'OAUTH2') {
 
             }
+          }else if(policy.policy.type === 'DYNAMIC') {
+            const rules = JSON.parse(policy.policy.rules)
+            
           }
         })
       )
