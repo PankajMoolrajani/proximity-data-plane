@@ -32,8 +32,19 @@ const getFormattedDigits = (num, length) => {
 }
 
 
+const isJson = (str) => {
+  try {
+    JSON.parse(str)
+  } catch (e) {
+    return false
+  }
+  return true
+}
+
+
 module.exports = {
   flattenObject: flattenObject,
   getRandomString: getRandomString,
-  getFormattedDigits: getFormattedDigits
+  getFormattedDigits: getFormattedDigits,
+  isJson: isJson
 }
