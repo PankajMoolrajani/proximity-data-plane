@@ -125,7 +125,6 @@ const initilizeMiddlewares = async () => {
             const rules = JSON.parse(policy.policy.rules)
             console.log(rules)
             if(rules.type === 'API_KEY') {
-              console.log(req.headers.auth_key === rules.authData.apiKey)
               decisions.push({
                 ...policy,
                 allow: req.headers.auth_key === rules.authData.apiKey
