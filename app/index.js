@@ -110,19 +110,35 @@ const initilizeMiddlewares = async () => {
               throw new Error(modSecurityResponse)
             } catch (error) {
               if(error.response && error.response.status === 403) {
-                console.log('Denied')
                 decisions.push({
                   ...policy,
                   allow: false
                 })
               } else {
-                console.log('Allowed')
                 decisions.push({
                   ...policy,
                   allow: true
                 })
               } 
             }
+          } else if(policy.policy.type === 'AUTHN') {
+            const rules = JSON.parse(policy.policy.rules)
+            if(rules.type === 'API_KEY') {
+              decisions.push({
+                ...policy,
+                allow: req.headers.auth_key === rules.authData.apiKey
+              })
+            } else if(rules.type === 'BASIC') {
+              decisions.push({
+                ...policy,
+                allow: req.headers.username === rules.authData.username && req.headers.password === rules.authData.password
+              })
+            } else if(rules.type === 'OAUTH2') {
+
+            }
+          }else if(policy.policy.type === 'DYNAMIC') {
+            const rules = JSON.parse(policy.policy.rules)
+            
           }
         })
       )

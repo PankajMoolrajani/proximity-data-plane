@@ -4,6 +4,7 @@ const startExpress = require('./index')
 const axios = require('./libs/axios/axios.lib')
 const VIRTUAL_SERVICE_ID = process.env.VIRTUAL_SERVICE_ID
 const VIRUTAL_SERVICE_AUTH_KEY = process.env.VIRUTAL_SERVICE_AUTH_KEY
+const { isJson } = require('./libs/helper/helper.lib')
 
 
 const pullConfig = async () => {
@@ -143,7 +144,6 @@ const pullConfig = async () => {
         (revision) => revision.id === policyMeta.revisionId
       )
       if(revision.policy.type === 'AUTHZ') {
-        console.log(revision.policy.type)
         const packageName = revision.policy.rules
         .split('\n')[0]
         .replace('package', '')
@@ -174,8 +174,17 @@ const writePolicies = async () => {
           .split(' ')
           .map((str) => str.toLowerCase())
           .join('-') 
+        const extension = isJson(policyRevision.policy.rules) ? 'json' : 'rego'
+        const policyPath = `./policies/${policyRevision.policy.type}`
+        const policyFile = `${name}.${extension}`
+        if(!fs.existsSync('./policies')) {
+          fs.mkdirSync('./policies')
+        }
+        if(!fs.existsSync(policyPath)) {
+          fs.mkdirSync(policyPath)
+        }
         fs.writeFileSync(
-          path.resolve(__dirname, `./policies/${policyRevision.policy.type}/${name}.rego`),
+          path.resolve(__dirname, `${policyPath}/${policyFile}`),
           policyRevision.policy.rules
         )
       })
