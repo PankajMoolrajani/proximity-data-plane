@@ -198,6 +198,7 @@ const startOPA = () => {
   const { exec } = require('child_process')
   exec(
     'nohup /app/opa run --server --log-level debug /app/policies/AUTHZ/* & ',
+    {maxBuffer: 1024*1024},
     (err, stdout, stderr) => {
       console.log('executed')
       if (err) {
