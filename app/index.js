@@ -338,7 +338,7 @@ const initilizeMiddlewares = async () => {
 const startExpress = async () => {
   await initilizeMiddlewares()
   app.listen(process.env.PORT, () => console.log('Listening...'))
-  execAllJobs()
+  // execAllJobs()
 }
 
 

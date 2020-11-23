@@ -200,7 +200,7 @@ const ruleRecommendationJob = async () => {
         const testLogReqResValue = logReqRes[logReqResKey]
         const testLogReqResKey = logReqResKey
         if (
-            testLogReqResValue === sampleLogReqResValue
+            testLogReqResValue == sampleLogReqResValue
             && sampleLogReqResKey !== testLogReqResKey
             && (sampleLogReqResKey.includes('req.') || sampleLogReqResKey.includes('res.'))
             && (testLogReqResKey.includes('req.') || testLogReqResKey.includes('res.'))
