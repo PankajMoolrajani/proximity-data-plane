@@ -22,6 +22,32 @@ const getRandomString = (length) => {
   return result
 }
 
+const generateReqData = (req, updateHeaders = null) => {
+  return {
+    app: req.app,
+    baseUrl: req.baseUrl,
+    body: req.body,
+    cookies: req.cookies,
+    fresh: req.fresh,
+    headers: updateHeaders,
+    hostname: req.hostname,
+    ip: req.ip,
+    ips: req.ips,
+    originalUrl: req.originalUrl,
+    params: req.params,
+    path: req.path,
+    protocol: req.protocol,
+    query: req.query,
+    route: req.route,
+    secure: req.secure,
+    signedCookies: req.signedCookies,
+    stale: req.stale,
+    subdomains: req.subdomains,
+    xhr: req.xhr,
+    method: req.method
+  }
+}
+
 
 const getFormattedDigits = (num, length) => {
   const formattedDigit = num.toLocaleString('en-US', {
@@ -46,5 +72,6 @@ module.exports = {
   flattenObject: flattenObject,
   getRandomString: getRandomString,
   getFormattedDigits: getFormattedDigits,
-  isJson: isJson
+  isJson: isJson,
+  generateReqData: generateReqData
 }

@@ -4,10 +4,17 @@ RUN apt-get install nodejs -y
 RUN apt-get install npm -y
 EXPOSE 5005
 ENV PORT=5005
-ENV PROXIMITY_GRAPHQL_URL=https://graphql-prod.monoxor.com/graphql
+ENV NODE_TLS_REJECT_UNAUTHORIZED=0
+ENV PROXIMITY_URL=http://kushal.parikh.sb.intern.monoxor.com:5005/ewallet/wallet
+ENV TARGET_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/crud/ewallet/wallet
+ENV POLICIES_DIR=policies
+ENV TOKEN_SECRET=automatestuff
+ENV WAF_ENABLE=true
+ENV AUTH_TYPE=API_KEY
+ENV API_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1cs
+ENV BASIC_AUTH_USER=
+ENV BASIC_AUTH_PASS=
 COPY app /app
 WORKDIR /app
-RUN npm i
-CMD ["chmod", "a+x", "/app/*"]
-ENTRYPOINT ["/usr/bin/node"]
-CMD ["/app/start.script.js"]
+RUN npm install
+# ENTRYPOINT ["/usr/local/bin/node", "index.js"]

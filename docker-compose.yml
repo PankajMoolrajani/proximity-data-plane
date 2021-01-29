@@ -1,72 +1,22 @@
-version: "3.3"
+version: '3'
 services:
-  mxr-proximity-users-search-api:
-    build:
-      context: .
-    image: mxr-proximity-users-search-api
-    container_name: mxr-proximity-users-search-api
+  mxr-proximity:
+    build: .
+    image: mxr-proximity
+    container_name: mxr-proximity
     environment:
-      - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f8fee26f29bf149fe8c6e74
-      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
-    # volumes:
-    #   - ./app:/app
-    ports:
-      - "5001:5005"
-    # command: /bin/sleep 216000
-  mxr-proximity-user-api:
-    build:
-      context: .
-    image: mxr-proximity-user-api
-    container_name: mxr-proximity-user-api
-    environment:
-      - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f8fee73f29bf10d7c8c6e76
-      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
-    # volumes:
-    #   - ./app:/app
-    ports:
-      - "5002:5005"
-    # command: /bin/sleep 216000
-  mxr-proximity-wallet-api:
-    build:
-      context: .
-    image: mxr-proximity-wallet-api
-    container_name: mxr-proximity-wallet-api
-    environment:
-      - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f8feeecf29bf157278c6e78
-      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
-    # volumes:
-    #   - ./app:/app
-    ports:
-      - "5003:5005"
-    # command: /bin/sleep 216000
-  mxr-proximity-company-api:
-    build:
-      context: .
-    image: mxr-proximity-company-api
-    container_name: mxr-proximity-company-api
-    environment:
-      - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f8fef3bf29bf158868c6e7a
-      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
-    # volumes:
-    #   - ./app:/app
-    ports:
-      - "5004:5005"
-    # command: /bin/sleep 216000
-  mxr-proximity-transfer-api:
-    build:
-      context: .
-    image: mxr-proximity-transfer-api
-    container_name: mxr-proximity-transfer-api
-    environment:
-      - ORG_ID=5f32573f9ec86e0a3577882e
-      - VIRTUAL_SERVICE_ID=5f8f5067f29bf14b118c692c
-      - VIRUTAL_SERVICE_AUTH_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1c
-    # volumes:
-    #   - ./app:/app
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+      - PROXIMITY_URL=http://kushal.parikh.sb.intern.monoxor.com:5005/ewallet/wallet
+      - TARGET_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/crud/ewallet/wallet
+      - POLICIES_DIR=policies
+      - TOKEN_SECRET=automatestuff
+      - WAF_ENABLE=true
+      - AUTH_TYPE=API_KEY
+      - API_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1cs
+      - BASIC_AUTH_USER=
+      - BASIC_AUTH_PASS=
+    volumes:
+      - ./app:/app
     ports:
       - "5005:5005"
-    # command: /bin/sleep 216000
+    command: /bin/sleep 216000
