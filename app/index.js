@@ -10,6 +10,7 @@ const bodyParser = require('body-parser')
 const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
 const { generateReqData } = require('./libs/helper/helper.lib')
+const initServices = require('./services/index')
 const app = express()
 app.use(cors())
 
@@ -21,7 +22,7 @@ const initilizeMiddlewares = async () => {
   let decodedTokenData
   let reqData
   const policyFiles = fs.readdirSync(
-    path.resolve(__dirname, './policies/authz/')
+    path.resolve(__dirname, './policies/')
   )
   app.use(pathName, async (req, res, next) => {
     let updateHeaders = req.headers
@@ -40,7 +41,7 @@ const initilizeMiddlewares = async () => {
         file: policyFile,
         packageName: fs
           .readFileSync(
-            path.resolve(__dirname, `./policies/authz/${policyFile}`),
+            path.resolve(__dirname, `./policies/${policyFile}`),
             {
               encoding: 'utf-8'
             }
@@ -141,7 +142,7 @@ const initilizeMiddlewares = async () => {
         file: policyFile,
         packageName: fs
           .readFileSync(
-            path.resolve(__dirname, `./policies/authz/${policyFile}`),
+            path.resolve(__dirname, `./policies/${policyFile}`),
             {
               encoding: 'utf-8'
             }
@@ -221,7 +222,7 @@ const initilizeMiddlewares = async () => {
               file: policyFile,
               packageName: fs
                 .readFileSync(
-                  path.resolve(__dirname, `./policies/authz/${policyFile}`),
+                  path.resolve(__dirname, `./policies/${policyFile}`),
                   {
                     encoding: 'utf-8'
                   }
@@ -243,11 +244,9 @@ const initilizeMiddlewares = async () => {
       }
     })
   )
-
-  //Health Check API
-  app.get('/health', (req, res) => {
-    res.sendStatus(200)
-  })
+  
+  await initServices(app)
+  
 }
 
 const startOPA = () => {
@@ -255,7 +254,7 @@ const startOPA = () => {
   const { exec } = require('child_process')
 
   exec(
-    'nohup /app/opa run --server --log-level debug /app/policies/authz/* & ',
+    'nohup /app/opa run --server --log-level debug /app/policies/* & ',
     { maxBuffer: 1024 * 1024 },
     (err, stdout, stderr) => {
       console.log('executed')
@@ -273,8 +272,8 @@ const startOPA = () => {
 }
 
 const startProxmity = async () => {
-  await startOPA()
-  await initilizeMiddlewares()
+  //await startOPA()
+  await initilizeMiddlewares() 
   app.listen(process.env.PORT, () => console.log('Listening...'))
 }
 

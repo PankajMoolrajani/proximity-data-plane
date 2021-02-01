@@ -7,6 +7,7 @@ ENV PORT=5005
 ENV NODE_TLS_REJECT_UNAUTHORIZED=0
 ENV PROXIMITY_URL=http://kushal.parikh.sb.intern.monoxor.com:5005/ewallet/wallet
 ENV TARGET_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/crud/ewallet/wallet
+ENV VIRTUAL_SERVICE_ID=5f73ef811dd57a9a940bf59e
 ENV POLICIES_DIR=policies
 ENV TOKEN_SECRET=automatestuff
 ENV WAF_ENABLE=true
@@ -17,4 +18,4 @@ ENV BASIC_AUTH_PASS=
 COPY app /app
 WORKDIR /app
 RUN npm install
-# ENTRYPOINT ["/usr/local/bin/node", "index.js"]
+ENTRYPOINT ["/usr/local/bin/node", "index.js"]

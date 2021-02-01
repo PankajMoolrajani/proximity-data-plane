@@ -11,7 +11,6 @@ const flattenObject = (obj, prefix = '') => {
   }, {})
 }
 
-
 const getRandomString = (length) => {
   var result = ''
   var characters = 'abcdefghijklmnopqrstuvwxyz'
@@ -48,7 +47,6 @@ const generateReqData = (req, updateHeaders = null) => {
   }
 }
 
-
 const getFormattedDigits = (num, length) => {
   const formattedDigit = num.toLocaleString('en-US', {
     minimumIntegerDigits: length,
@@ -56,7 +54,6 @@ const getFormattedDigits = (num, length) => {
   })
   return formattedDigit
 }
-
 
 const isJson = (str) => {
   try {
@@ -66,7 +63,6 @@ const isJson = (str) => {
   }
   return true
 }
-
 
 module.exports = {
   flattenObject: flattenObject,
