@@ -19,9 +19,11 @@ router.post('/create-policy', async (req, res) => {
         encoding: 'utf-8'
       }
     )
-    res.send(JSON.stringify({
-      createdPolicy: finalPolicyName
-    }))
+    res.send(
+      JSON.stringify({
+        createdPolicy: finalPolicyName
+      })
+    )
   } catch (error) {}
 })
 

@@ -10,6 +10,7 @@ const bodyParser = require('body-parser')
 const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
 const { generateReqData } = require('./libs/helper/helper.lib')
+const { initOPA, watchPolicyChanges } = require('./libs/opa/opa.lib')
 const initServices = require('./services/index')
 const app = express()
 app.use(cors())
@@ -21,10 +22,11 @@ const initilizeMiddlewares = async () => {
   const pathName = proximityUrl.pathname
   let decodedTokenData
   let reqData
-  const policyFiles = fs.readdirSync(
-    path.resolve(__dirname, './policies/')
-  )
+  
   app.use(pathName, async (req, res, next) => {
+    const policyFiles = fs.readdirSync(
+      path.resolve(__dirname, './policies/')
+    )
     let updateHeaders = req.headers
     if (req.headers.access_token) {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
@@ -136,6 +138,9 @@ const initilizeMiddlewares = async () => {
   })
 
   const applyPoliciesOnBody = async (body) => {
+    const policyFiles = fs.readdirSync(
+      path.resolve(__dirname, './policies/')
+    )
     const policies = policyFiles
       .filter((policyFile) => policyFile.includes('EGRESS'))
       .map((policyFile) => ({
@@ -216,6 +221,9 @@ const initilizeMiddlewares = async () => {
       },
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
+          const policyFiles = fs.readdirSync(
+            path.resolve(__dirname, './policies/')
+          )
           const policies = policyFiles
             .filter((policyFile) => policyFile.includes('EGRESS'))
             .map((policyFile) => ({
@@ -249,32 +257,16 @@ const initilizeMiddlewares = async () => {
   
 }
 
-const startOPA = () => {
-  console.log('start opa')
-  const { exec } = require('child_process')
 
-  exec(
-    'nohup /app/opa run --server --log-level debug /app/policies/* & ',
-    { maxBuffer: 1024 * 1024 },
-    (err, stdout, stderr) => {
-      console.log('executed')
-      if (err) {
-        console.log(err)
-        // node couldn't execute the command
-        return
-      }
-
-      // the *entire* stdout and stderr (buffered)
-      console.log(`stdout: ${stdout}`)
-      console.log(`stderr: ${stderr}`)
-    }
-  )
-}
 
 const startProxmity = async () => {
-  //await startOPA()
+  await initOPA() 
   await initilizeMiddlewares() 
-  app.listen(process.env.PORT, () => console.log('Listening...'))
+  app.listen(process.env.PORT, () => {
+    console.log('Listening...')
+    watchPolicyChanges()
+  })
+ 
 }
 
 startProxmity()
