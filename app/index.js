@@ -1,55 +1,32 @@
 const express = require('express')
+const fs = require('fs')
+const path = require('path')
 const axios = require('axios')
 var cors = require('cors')
 const jwt = require('jsonwebtoken')
 const querystring = require('querystring')
 const { createProxyMiddleware } = require('http-proxy-middleware')
 const bodyParser = require('body-parser')
-const { sendToQueue } = require('./libs/mq/mq.lib')
-const execAllJobs = require('./jobs')
-const jwtsecret = 'automatestuff'
-const app = express()
-app.use(cors())
 const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
-
-
-const generateReqData = (req, updateHeaders = null) => {
-  return {
-    app: req.app,
-    baseUrl: req.baseUrl,
-    body: req.body,
-    cookies: req.cookies,
-    fresh: req.fresh,
-    headers: updateHeaders,
-    hostname: req.hostname,
-    ip: req.ip,
-    ips: req.ips,
-    originalUrl: req.originalUrl,
-    params: req.params,
-    path: req.path,
-    protocol: req.protocol,
-    query: req.query,
-    route: req.route,
-    secure: req.secure,
-    signedCookies: req.signedCookies,
-    stale: req.stale,
-    subdomains: req.subdomains,
-    xhr: req.xhr,
-    method: req.method
-  }
-}
-
+const { generateReqData } = require('./libs/helper/helper.lib')
+const { initOPA, watchPolicyChanges } = require('./libs/opa/opa.lib')
+const initServices = require('./services/index')
+const app = express()
+app.use(cors())
 
 const initilizeMiddlewares = async () => {
   app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
-  const config = require('./config.json')
-  const virtualService = config.virtualService.currentRevision.virtualService
-  const proximityUrl = new URL(virtualService.proximityUrl)
+  // const config = require('./config.json')
+  const proximityUrl = new URL(process.env.PROXIMITY_URL)
   const pathName = proximityUrl.pathname
   let decodedTokenData
   let reqData
+  
   app.use(pathName, async (req, res, next) => {
+    const policyFiles = fs.readdirSync(
+      path.resolve(__dirname, './policies/')
+    )
     let updateHeaders = req.headers
     if (req.headers.access_token) {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
@@ -59,137 +36,126 @@ const initilizeMiddlewares = async () => {
       }
     }
     reqData = generateReqData(req, updateHeaders)
-    //Send Access Logs
-    sendToQueue('LOGS', {
-      type: 'PROXIMITY_ACCESS_LOG',
-      data: {
-        virtualServiceId: config.virtualService.id,
-        virtualServiceRevisionId: virtualService.id,
-        req: reqData
-      },
-      headers: {
-        org_id: process.env.ORG_ID,
-        app_id: 'node-red',
-        app_secret: 'automatestuff'
-      }
-    })
 
-    const policies = config.policies.filter((policy) =>
-      policy.policy.displayName.includes('INGRESS')
-    )
+    const policies = policyFiles
+      .filter((policyFile) => policyFile.includes('INGRESS'))
+      .map((policyFile) => ({
+        file: policyFile,
+        packageName: fs
+          .readFileSync(
+            path.resolve(__dirname, `./policies/${policyFile}`),
+            {
+              encoding: 'utf-8'
+            }
+          )
+          .split('\n')[0]
+          .replace('package', '')
+          .trim()
+      }))
     const decisions = []
     try {
       await Promise.all(
         policies.map(async (policy) => {
-          if(policy.policy.type === 'AUTHZ') {
-            const response = await axios.post(
-              `http://localhost:8181/v1/data/${policy.packageName}`,
-              {
-                input: {
-                  req: reqData
-                }
+          const response = await axios.post(
+            `http://localhost:8181/v1/data/${policy.packageName}`,
+            {
+              input: {
+                req: reqData
               }
-            )
-            if (response.data.result) {
-              decisions.push({
-                ...policy,
-                allow: response.data.result.allow
-              })
             }
-          } else if(policy.policy.type === 'WAF') {
-            try {
-              const modSecurityResponse = await axios({
-                url: `https://do-prod.monoxor.com/${req.url}`,
-                method: req.method,
-                params: req.query,
-                data:  req.body,
-                httpsAgent: new https.Agent({
-                  rejectUnauthorized: false
-                })
-              })
-              throw new Error(modSecurityResponse)
-            } catch (error) {
-              if(error.response && error.response.status === 403) {
-                decisions.push({
-                  ...policy,
-                  allow: false
-                })
-              } else {
-                decisions.push({
-                  ...policy,
-                  allow: true
-                })
-              } 
-            }
-          } else if(policy.policy.type === 'AUTHN') {
-            const rules = JSON.parse(policy.policy.rules)
-            if(rules.type === 'API_KEY') {
-              decisions.push({
-                ...policy,
-                allow: req.headers.auth_key === rules.authData.apiKey
-              })
-            } else if(rules.type === 'BASIC') {
-              decisions.push({
-                ...policy,
-                allow: req.headers.username === rules.authData.username && req.headers.password === rules.authData.password
-              })
-            } else if(rules.type === 'OAUTH2') {
-
-            }
-          }else if(policy.policy.type === 'DYNAMIC') {
-            const rules = JSON.parse(policy.policy.rules)
-            
+          )
+          if (response.data.result) {
+            decisions.push({
+              packageName: policy.packageName,
+              allow: response.data.result.allow
+            })
           }
         })
       )
-      let isAllowed = true
-      decisions.map((decision) => {
-        if (decision.enforcementMode !== 'PASSIVE') {
-          // Not to block for Passive Policies
-          isAllowed = decision.allow && isAllowed
-        }
-        sendToQueue('LOGS', {
-          type:
-            decision.enforcementMode === 'LEARNING'
-              ? 'PROXIMITY_ACCESS_LOG'
-              : 'PROXIMITY_DECISION_LOG',
-          data: {
-            virtualServiceId: config.virtualService.id,
-            virtualServiceRevisionId: virtualService.id,
-            policyId: decision.policyId,
-            policyName: decision.policy.name,
-            policyRevisionId: decision.id,
-            policyRevisionName: decision.name,
-            policyType: decision.policy.type,
-            enforcementMode: decision.enforcementMode,
-            req: reqData,
-            decision: {
-              allow: decision.allow
-            }
-          },
-          headers: {
-            org_id: process.env.ORG_ID,
-            app_id: 'node-red',
-            app_secret: 'automatestuff'
+
+      if (process.env.WAF_ENABLE === 'true') {
+        try {
+          const modSecurityResponse = await axios({
+            url: `https://do-prod.monoxor.com/${req.url}`,
+            method: req.method,
+            params: req.query,
+            data: req.body,
+            httpsAgent: new https.Agent({
+              rejectUnauthorized: false
+            })
+          })
+          throw new Error(modSecurityResponse)
+        } catch (error) {
+          if (error.response && error.response.status === 403) {
+            decisions.push({
+              packageName: 'waf-policy',
+              allow: false
+            })
+          } else {
+            decisions.push({
+              packageName: 'waf-policy',
+              allow: true
+            })
           }
-        })
-      })
+        }
+      }
+      const authType = process.env.AUTH_TYPE
+      if (
+        authType === 'API_KEY' ||
+        authType === 'BASIC' ||
+        authType === 'OAUTH2'
+      ) {
+        if (authType === 'API_KEY') {
+          decisions.push({
+            packageName: 'auth-policy',
+            allow: req.headers.auth_key === process.env.API_KEY
+          })
+        } else if (authType === 'BASIC') {
+          decisions.push({
+            packageName: 'auth-policy',
+            allow:
+              req.headers.username === process.env.BASIC_AUTH_USER &&
+              req.headers.password === process.env.BASIC_AUTH_PASS
+          })
+        } else if (authType === 'OAUTH2') {
+          //
+        }
+      } else if (authType === 'DYNAMIC') {
+        //
+      }
+
+      let isAllowed = true
+      decisions.map((decision) => (isAllowed = decision.allow && isAllowed))
       if (isAllowed) {
         next()
       } else {
         res.sendStatus(401)
       }
     } catch (error) {
-      console.log(error)
+      console.log(JSON.stringify(error))
       res.sendStatus(500)
     }
   })
 
-
   const applyPoliciesOnBody = async (body) => {
-    const policies = config.policies.filter((policy) =>
-      policy.policy.displayName.includes('EGRESS')
+    const policyFiles = fs.readdirSync(
+      path.resolve(__dirname, './policies/')
     )
+    const policies = policyFiles
+      .filter((policyFile) => policyFile.includes('EGRESS'))
+      .map((policyFile) => ({
+        file: policyFile,
+        packageName: fs
+          .readFileSync(
+            path.resolve(__dirname, `./policies/${policyFile}`),
+            {
+              encoding: 'utf-8'
+            }
+          )
+          .split('\n')[0]
+          .replace('package', '')
+          .trim()
+      }))
     const decisions = []
     let filteredData
     try {
@@ -217,44 +183,7 @@ const initilizeMiddlewares = async () => {
         })
       )
       let isAllowed = true
-      decisions.map((decision) => {
-        if (decision.enforcementMode !== 'PASSIVE') {
-          // Not to block for Passive Policies
-          isAllowed = decision.allow && isAllowed
-        }
-        sendToQueue('LOGS', {
-          type:
-            decision.enforcementMode === 'LEARNING'
-              ? 'PROXIMITY_ACCESS_LOG'
-              : 'PROXIMITY_DECISION_LOG',
-          data: {
-            virtualServiceId: config.virtualService.id,
-            virtualServiceRevisionId: virtualService.id,
-            policyId: decision.policyId,
-            policyName: decision.policy.name,
-            policyRevisionId: decision.id,
-            policyRevisionName: decision.name,
-            policyType: decision.policy.type,
-            enforcementMode: decision.enforcementMode,
-            res: {
-              headers: decodedTokenData,
-              body: {
-                ...body,
-                ...filteredData
-              }
-            },
-            req: reqData,
-            decision: {
-              allow: decision.allow
-            }
-          },
-          headers: {
-            org_id: process.env.ORG_ID,
-            app_id: 'node-red',
-            app_secret: 'automatestuff'
-          }
-        })
-      })
+      decisions.map((decision) => (isAllowed = decision.allow && isAllowed))
       return {
         isAllowed: isAllowed,
         filteredData: filteredData
@@ -264,12 +193,11 @@ const initilizeMiddlewares = async () => {
     }
   }
 
-
   app.use(
     pathName,
     createProxyMiddleware({
       pathRewrite: { [`^${pathName}`]: '/' },
-      target: virtualService.targetUrl,
+      target: process.env.TARGET_URL,
       changeOrigin: true,
       secure: false,
       onProxyReq: (proxyReq, req) => {
@@ -293,26 +221,24 @@ const initilizeMiddlewares = async () => {
       },
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
-          sendToQueue('LOGS', {
-            type: 'PROXIMITY_ACCESS_LOG',
-            data: {
-              virtualServiceId: config.virtualService.id,
-              virtualServiceRevisionId: virtualService.id,
-              res: {
-                headers: decodedTokenData,
-                body: body
-              },
-              req: reqData
-            },
-            headers: {
-              org_id: process.env.ORG_ID,
-              app_id: 'node-red',
-              app_secret: 'automatestuff'
-            }
-          })
-          const policies = config.policies.filter((policy) =>
-            policy.policy.displayName.includes('EGRESS')
+          const policyFiles = fs.readdirSync(
+            path.resolve(__dirname, './policies/')
           )
+          const policies = policyFiles
+            .filter((policyFile) => policyFile.includes('EGRESS'))
+            .map((policyFile) => ({
+              file: policyFile,
+              packageName: fs
+                .readFileSync(
+                  path.resolve(__dirname, `./policies/${policyFile}`),
+                  {
+                    encoding: 'utf-8'
+                  }
+                )
+                .split('\n')[0]
+                .replace('package', '')
+                .trim()
+            }))
           if (policies.length > 0) {
             const response = await applyPoliciesOnBody(body)
             if (response.isAllowed) {
@@ -326,20 +252,21 @@ const initilizeMiddlewares = async () => {
       }
     })
   )
+  
+  await initServices(app)
+  
+}
 
 
-  //Health Check API
-  app.get('/health', (req, res) => {
-    res.sendStatus(200)
+
+const startProxmity = async () => {
+  await initOPA() 
+  await initilizeMiddlewares() 
+  app.listen(process.env.PORT, () => {
+    console.log('Listening...')
+    watchPolicyChanges()
   })
+ 
 }
 
-
-const startExpress = async () => {
-  await initilizeMiddlewares()
-  app.listen(process.env.PORT, () => console.log('Listening...'))
-  // execAllJobs()
-}
-
-
-module.exports = startExpress
+startProxmity()
