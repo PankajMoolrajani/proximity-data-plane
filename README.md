@@ -3,10 +3,10 @@
 git clone https://github.com/Monoxor/proximity-dp.git proximity
 
 ## Step 2:
-Update Environment varialbes in Docker file
+Update Environment variables in Docker file
 
 ## Step 3:
-Add folder to store policies in folder with same name as enivironment varialble POLICIES_DIR
+Add folder to store policies in a folder with same name as enivironment varialble POLICIES_DIR
 
 ## Step: 4 
 Add Policies to policies folder 
