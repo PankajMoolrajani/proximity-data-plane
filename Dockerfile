@@ -18,4 +18,4 @@ ENV BASIC_AUTH_PASS=
 COPY app /app
 WORKDIR /app
 RUN npm install
-ENTRYPOINT ["/usr/local/bin/node", "index.js"]
+ENTRYPOINT ["node", "index.js"]
