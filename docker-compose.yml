@@ -7,7 +7,7 @@ services:
     environment:
       - NODE_TLS_REJECT_UNAUTHORIZED=0
       - PROXIMITY_URL=http://kushal.parikh.sb.intern.monoxor.com:5005/ewallet/wallet
-      - TARGET_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/crud/rsga/ewallet/wallet
+      - TARGET_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/data-services/crud/rsga/ewallet/wallet
       - VIRTUAL_SERVICE_ID=5f73ef811dd57a9a940bf59e
       - POLICIES_DIR=policies
       - TOKEN_SECRET=automatestuff

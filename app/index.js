@@ -22,10 +22,10 @@ const initilizeMiddlewares = async () => {
   const pathName = proximityUrl.pathname
   let decodedTokenData
   let reqData
-  
+
   app.use(pathName, async (req, res, next) => {
     const policyFiles = fs.readdirSync(
-      path.resolve(__dirname, './policies/')
+      path.resolve(__dirname, `./${process.env.POLICIES_DIR}/`)
     )
     let updateHeaders = req.headers
     if (req.headers.access_token) {
@@ -43,7 +43,10 @@ const initilizeMiddlewares = async () => {
         file: policyFile,
         packageName: fs
           .readFileSync(
-            path.resolve(__dirname, `./policies/${policyFile}`),
+            path.resolve(
+              __dirname,
+              `./${process.env.POLICIES_DIR}/${policyFile}`
+            ),
             {
               encoding: 'utf-8'
             }
@@ -139,7 +142,7 @@ const initilizeMiddlewares = async () => {
 
   const applyPoliciesOnBody = async (body) => {
     const policyFiles = fs.readdirSync(
-      path.resolve(__dirname, './policies/')
+      path.resolve(__dirname, `./${process.env.POLICIES_DIR}/`)
     )
     const policies = policyFiles
       .filter((policyFile) => policyFile.includes('EGRESS'))
@@ -147,7 +150,10 @@ const initilizeMiddlewares = async () => {
         file: policyFile,
         packageName: fs
           .readFileSync(
-            path.resolve(__dirname, `./policies/${policyFile}`),
+            path.resolve(
+              __dirname,
+              `./${process.env.POLICIES_DIR}/${policyFile}`
+            ),
             {
               encoding: 'utf-8'
             }
@@ -189,7 +195,7 @@ const initilizeMiddlewares = async () => {
         filteredData: filteredData
       }
     } catch (e) {
-      // console.log(e)
+      console.log(e)
     }
   }
 
@@ -222,7 +228,7 @@ const initilizeMiddlewares = async () => {
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
           const policyFiles = fs.readdirSync(
-            path.resolve(__dirname, './policies/')
+            path.resolve(__dirname, `./${process.env.POLICIES_DIR}/`)
           )
           const policies = policyFiles
             .filter((policyFile) => policyFile.includes('EGRESS'))
@@ -230,7 +236,10 @@ const initilizeMiddlewares = async () => {
               file: policyFile,
               packageName: fs
                 .readFileSync(
-                  path.resolve(__dirname, `./policies/${policyFile}`),
+                  path.resolve(
+                    __dirname,
+                    `./${process.env.POLICIES_DIR}/${policyFile}`
+                  ),
                   {
                     encoding: 'utf-8'
                   }
@@ -252,21 +261,17 @@ const initilizeMiddlewares = async () => {
       }
     })
   )
-  
+
   await initServices(app)
-  
 }
 
-
-
 const startProxmity = async () => {
-  await initOPA() 
-  await initilizeMiddlewares() 
+  await initOPA()
+  await initilizeMiddlewares()
   app.listen(process.env.PORT, () => {
     console.log('Listening...')
     watchPolicyChanges()
   })
- 
 }
 
 startProxmity()
