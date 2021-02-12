@@ -1,4 +1,4 @@
-# Deployment
+# Deployment instructions
 ## Step 1: 
 git clone https://github.com/Monoxor/proximity-dp.git proximity
 git checkout __BRANCH NAME__
