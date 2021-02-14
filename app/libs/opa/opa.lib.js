@@ -6,7 +6,7 @@ const initOPA = async () => {
   console.log('start opa')
   exec("ps aux | grep -i /app/opa | awk '{print $2}' | xargs  kill -9", () => {
     exec(
-      'nohup /app/opa run --server --log-level debug /app/policies/* &',
+      `nohup /app/opa run --server --log-level debug /app/${process.env.POLICIES_DIR}/* &`,
       { maxBuffer: 1024 * 1024 },
       (err, stdout, stderr) => {
         console.log('executed')
