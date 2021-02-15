@@ -12,8 +12,11 @@ const https = require('https')
 const { generateReqData } = require('./libs/helper/helper.lib')
 const { initOPA, watchPolicyChanges } = require('./libs/opa/opa.lib')
 const initServices = require('./services/index')
+const createLog = require('./libs/logs/log.lib')
+const jwtsecret = process.env.TOKEN_SECRET
 const app = express()
 app.use(cors())
+
 
 const initilizeMiddlewares = async () => {
   app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
@@ -36,7 +39,14 @@ const initilizeMiddlewares = async () => {
       }
     }
     reqData = generateReqData(req, updateHeaders)
-
+    createLog({
+      type: 'PROXIMITY_ACCESS_LOG',
+      data: {
+        VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+        req: reqData
+      },
+      VirtualServiceId: process.env.VIRTUAL_SERVICE_ID
+    })
     const policies = policyFiles
       .filter((policyFile) => policyFile.includes('INGRESS'))
       .map((policyFile) => ({
@@ -128,7 +138,21 @@ const initilizeMiddlewares = async () => {
       }
 
       let isAllowed = true
-      decisions.map((decision) => (isAllowed = decision.allow && isAllowed))
+      decisions.map((decision) => {
+        createLog({
+          type: 'PROXIMITY_DECISION_LOG',
+          data: {
+            VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+            req: reqData,
+            decision: {
+              allow: decision.allow
+            }
+          },
+          VirtualServiceId: process.env.VIRTUAL_SERVICE_ID
+        })
+        isAllowed = decision.allow && isAllowed
+      })
+
       if (isAllowed) {
         next()
       } else {
@@ -189,7 +213,27 @@ const initilizeMiddlewares = async () => {
         })
       )
       let isAllowed = true
-      decisions.map((decision) => (isAllowed = decision.allow && isAllowed))
+      decisions.map((decision) => {
+        createLog({
+          type: 'PROXIMITY_DECISION_LOG',
+          data: {
+            VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+            req: reqData,
+            res: {
+              headers: decodedTokenData,
+              body: {
+                ...body,
+                ...filteredData
+              }
+            },
+            decision: {
+              allow: decision.allow
+            }
+          },
+          VirtualServiceId: process.env.VIRTUAL_SERVICE_ID
+        })
+        isAllowed = decision.allow && isAllowed
+      })
       return {
         isAllowed: isAllowed,
         filteredData: filteredData
@@ -227,6 +271,18 @@ const initilizeMiddlewares = async () => {
       },
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
+          createLog({
+            type: 'PROXIMITY_ACCESS_LOG',
+            data: {
+              VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+              res: {
+                headers: decodedTokenData,
+                body: body
+              },
+              req: reqData
+            },
+            VirtualServiceId: process.env.VIRTUAL_SERVICE_ID
+          })
           const policyFiles = fs.readdirSync(
             path.resolve(__dirname, `./${process.env.POLICIES_DIR}/`)
           )
