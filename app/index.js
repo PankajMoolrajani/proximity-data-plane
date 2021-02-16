@@ -70,7 +70,7 @@ const initilizeMiddlewares = async () => {
             )
             if (response.data.result) {
               decisions.push({
-                ...policy,
+                policy: policy,
                 allow: response.data.result.allow
               })
             }
@@ -89,12 +89,12 @@ const initilizeMiddlewares = async () => {
             } catch (error) {
               if (error.response && error.response.status === 403) {
                 decisions.push({
-                  ...policy,
+                  policy: policy,
                   allow: false
                 })
               } else {
                 decisions.push({
-                  ...policy,
+                  policy: policy,
                   allow: true
                 })
               }
@@ -103,12 +103,12 @@ const initilizeMiddlewares = async () => {
             const rules = JSON.parse(policy.rules)
             if (rules.type === 'API_KEY') {
               decisions.push({
-                ...policy,
+                policy: policy,
                 allow: req.headers.auth_key === rules.authData.apiKey
               })
             } else if (rules.type === 'BASIC') {
               decisions.push({
-                ...policy,
+                policy: policy,
                 allow:
                   req.headers.username === rules.authData.username &&
                   req.headers.password === rules.authData.password
@@ -123,28 +123,27 @@ const initilizeMiddlewares = async () => {
       let isAllowed = true
       decisions.map((decision) => {
         if (
-          decision.VirtualServicePolicyRevision.enforcementMode !== 'PASSIVE'
+          decision.policy.VirtualServicePolicyRevision.enforcementMode !== 'PASSIVE'
         ) {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
         createLog({
           type:
-            decision.VirtualServicePolicyRevision.enforcementMode === 'LEARNING'
+            decision.policy.VirtualServicePolicyRevision.enforcementMode === 'LEARNING'
               ? 'PROXIMITY_ACCESS_LOG'
               : 'PROXIMITY_DECISION_LOG',
           data: {
             VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
-            PolicyRevisionId: decision.id,
-            PolicyId: decision.PolicyId,
+            ...decision.policy,
             req: reqData,
             decision: {
               allow: decision.allow
             }
           },
           VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
-          PolicyRevisionId: decision.id,
-          PolicyId: decision.PolicyId
+          PolicyRevisionId: decision.policy.id,
+          PolicyId: decision.policy.PolicyId
         })
       })
 
@@ -190,7 +189,7 @@ const initilizeMiddlewares = async () => {
           )
           if (response.data.result) {
             decisions.push({
-              ...policy,
+              policy: policy,
               allow: response.data.result.allow
             })
             filteredData = response.data.result.filteredResponse
@@ -200,7 +199,7 @@ const initilizeMiddlewares = async () => {
       let isAllowed = true
       decisions.map((decision) => {
         if (
-          decision.VirtualServicePolicyRevision.enforcementMode !== 'PASSIVE'
+          decision.policy.VirtualServicePolicyRevision.enforcementMode !== 'PASSIVE'
         ) {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
@@ -209,8 +208,7 @@ const initilizeMiddlewares = async () => {
           type: 'PROXIMITY_DECISION_LOG',
           data: {
             VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
-            PolicyRevisionId: decision.id,
-            PolicyId: decision.PolicyId,
+            ...decision.policy,
             req: reqData,
             res: {
               headers: decodedTokenData,
@@ -224,8 +222,8 @@ const initilizeMiddlewares = async () => {
             }
           },
           VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
-          PolicyRevisionId: decision.id,
-          PolicyId: decision.PolicyId
+          PolicyRevisionId: decision.policy.id,
+          PolicyId: decision.policy.PolicyId
         })
       })
       return {
