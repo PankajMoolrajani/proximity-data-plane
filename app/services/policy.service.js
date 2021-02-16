@@ -4,27 +4,36 @@ const path = require('path')
 const router = express.Router()
 
 router.post('/create-policy', async (req, res) => {
-  const rules = req.body.rules
-  const policyName = req.body.policyName.split(' ').join('-').toLowerCase()
-  const policyType = req.body.policyType
-  const finalPolicyName = `${policyType}-${policyName}.rego`
+  const policy = req.body
+  const existingPoliciesJson = fs.readFileSync(
+    path.resolve(__dirname, '../config/policy.config.json'),
+    {
+      encoding: 'utf-8'
+    }
+  )
+  const existingPolicies = existingPoliciesJson
+    ? JSON.parse(existingPoliciesJson)
+    : []
+  const foundPolicyIndex = existingPolicies.findIndex(
+    (existingPolicy) => existingPolicy.id === policy.id
+  )
+  if (foundPolicyIndex > - 1) {
+    existingPolicies[foundPolicyIndex] = policy
+  } else {
+    existingPolicies.push(policy)
+  }
   try {
-    const policyFile = fs.writeFileSync(
-      path.resolve(
-        __dirname,
-        `./../${process.env.POLICIES_DIR}/${finalPolicyName}`
-      ),
-      rules,
+    const updatedPolicyConfig = fs.writeFileSync(
+      path.resolve(__dirname, '../config/policy.config.json'),
+      JSON.stringify(existingPolicies),
       {
         encoding: 'utf-8'
       }
     )
-    res.send(
-      JSON.stringify({
-        createdPolicy: finalPolicyName
-      })
-    )
-  } catch (error) {}
+    res.send('OK')
+  } catch (error) {
+    console.log(error.message)
+  }
 })
 
 module.exports = router
