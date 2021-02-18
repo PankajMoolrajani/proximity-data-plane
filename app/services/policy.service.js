@@ -17,7 +17,7 @@ router.post('/create-policy', async (req, res) => {
   const foundPolicyIndex = existingPolicies.findIndex(
     (existingPolicy) => existingPolicy.id === policy.id
   )
-  if (foundPolicyIndex > - 1) {
+  if (foundPolicyIndex > -1) {
     existingPolicies[foundPolicyIndex] = policy
   } else {
     existingPolicies.push(policy)
