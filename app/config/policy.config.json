@@ -65,7 +65,7 @@
     "id": "ed77f1b4-30c9-438c-b53c-3d6c86779aa7",
     "name": "allow-all-authz-policy",
     "displayName": "INGRESS-allow-all-authz-policy",
-    "type": "AUTHZ",
+    "type": "WAF",
     "rules": "package test\n\ndefault allow = true",
     "createdAt": "2021-02-16T14:30:52.448Z",
     "updatedAt": "2021-02-16T14:30:52.448Z",

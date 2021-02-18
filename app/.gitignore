@@ -9,9 +9,6 @@
 # dependencies
 *node_modules*
 
-#policies
-policies
-config
 
 # IDEs and editors
 /.idea
