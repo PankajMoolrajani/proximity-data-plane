@@ -1,0 +1,73 @@
+---
+id: 3091c409-ae9d-4580-8aa9-4e23cf222fff
+name: ewallet-wallet-api
+displayName: ewallet-wallet-api
+proximityUrl: http://kushal.parikh.sb.intern.monoxor.com:5003/ewallet/wallet
+targetUrl: http://kushal.parikh.sb.intern.monoxor.com:5000/wallet
+authKey: bf0a881eeb114782a11c8d79954f7c3d
+createdAt: '2021-02-15T07:18:30.103Z'
+updatedAt: '2021-02-15T07:18:30.103Z'
+PolicyRevisions:
+- id: 572b70a4-471f-442a-858d-5021114b5e66
+  name: ewallet-wallet-attribute-level-policy
+  displayName: EGRESS-ewallet-wallet-attribute-level-policy
+  type: AUTHZ
+  rules: ewallet-wallet-attribute-level-policy.rego
+  packageName: egress_ewallet_wallet_attri
+  createdAt: '2021-02-15T07:20:11.912Z'
+  updatedAt: '2021-02-15T07:20:11.912Z'
+  PolicyId: 35549525-0241-40bb-a071-a6f3a0f5d970
+  VirtualServicePolicyRevision:
+    id: dc2bf86b-ffcb-4a64-8cf0-275104a40b80
+    enforcementMode: ACTIVE
+    createdAt: '2021-02-15T07:20:48.395Z'
+    updatedAt: '2021-02-15T07:20:48.395Z'
+    PolicyRevisionId: 572b70a4-471f-442a-858d-5021114b5e66
+    VirtualServiceId: 3091c409-ae9d-4580-8aa9-4e23cf222fff
+- id: 531a1084-019d-40da-9ce3-862a88e807d0
+  name: INGRESS-ewallet-wallet-api-policy
+  displayName: INGRESS-ewallet-wallet-api-policy
+  type: AUTHZ
+  rules: ewallet-wallet-api-policy.rego
+  packageName: ingress_ewallet_wallet_api
+  createdAt: '2021-02-16T14:24:04.681Z'
+  updatedAt: '2021-02-16T14:24:04.681Z'
+  PolicyId: 9a098cb3-3a5e-4512-b503-ae481b142fa7
+  VirtualServicePolicyRevision:
+    id: 31a1ebc2-4388-48be-9d56-98203b53d35c
+    enforcementMode: ACTIVE
+    createdAt: '2021-02-15T07:19:51.092Z'
+    updatedAt: '2021-02-16T14:24:06.518Z'
+    PolicyRevisionId: 531a1084-019d-40da-9ce3-862a88e807d0
+    VirtualServiceId: 3091c409-ae9d-4580-8aa9-4e23cf222fff
+- id: ed77f1b4-30c9-438c-b53c-3d6c86779aa7
+  name: allow-all-authz-policy
+  displayName: INGRESS-allow-all-authz-policy
+  type: AUTHZ
+  rules: allow-all-authz-policy.rego
+  packageName: test
+  createdAt: '2021-02-16T14:30:52.448Z'
+  updatedAt: '2021-02-16T14:30:52.448Z'
+  PolicyId: d5528365-a373-44f8-9251-2579fd47c583
+  VirtualServicePolicyRevision:
+    id: 16d38345-14b3-444d-9f4b-1660139641db
+    enforcementMode: ACTIVE
+    createdAt: '2021-02-16T14:30:13.958Z'
+    updatedAt: '2021-02-16T14:30:54.194Z'
+    PolicyRevisionId: ed77f1b4-30c9-438c-b53c-3d6c86779aa7
+    VirtualServiceId: 3091c409-ae9d-4580-8aa9-4e23cf222fff
+- id: b3f0b0c5-eafa-42c8-8476-95290e5c10e9
+  name: Wallet AuthN Policy
+  displayName: INGRESS-wallet-authn-policy
+  type: AUTHN
+  rules: wallet-authn-policy.json
+  createdAt: '2021-02-19T17:26:38.275Z'
+  updatedAt: '2021-02-19T17:26:38.275Z'
+  PolicyId: 2c639291-527c-4264-9a82-4544d30a358c
+  VirtualServicePolicyRevision:
+    id: 9955a66d-e698-40cf-9a4d-663472202c5f
+    enforcementMode: ACTIVE
+    createdAt: '2021-02-19T17:27:21.201Z'
+    updatedAt: '2021-02-19T17:27:21.201Z'
+    PolicyRevisionId: b3f0b0c5-eafa-42c8-8476-95290e5c10e9
+    VirtualServiceId: 3091c409-ae9d-4580-8aa9-4e23cf222fff
