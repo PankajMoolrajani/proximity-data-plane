@@ -20,7 +20,7 @@ const app = express()
 app.use(cors())
 
 const initilizeMiddlewares = async () => {
-  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
+  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json()) 
   const virtualService = yaml.load(
     fs.readFileSync(
       path.resolve(__dirname, './config/proximity-dp.yaml'),
@@ -39,7 +39,6 @@ const initilizeMiddlewares = async () => {
         'utf-8'
       )
     )
-
     const policyConfig = virtualService.PolicyRevisions
     let updateHeaders = req.headers
     if (req.headers.access_token) {
@@ -168,7 +167,6 @@ const initilizeMiddlewares = async () => {
         res.sendStatus(401)
       }
     } catch (error) {
-      console.log(JSON.stringify(error))
       res.sendStatus(500)
     }
   })
