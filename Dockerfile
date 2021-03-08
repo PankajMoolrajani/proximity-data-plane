@@ -1,7 +1,4 @@
-FROM ubuntu
-RUN apt-get update
-RUN apt-get install nodejs -y
-RUN apt-get install npm -y
+FROM node
 EXPOSE 5000
 ENV PORT=5000
 ENV DATA_SERVICES_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/data-services/crud/k8ti/proximity/
