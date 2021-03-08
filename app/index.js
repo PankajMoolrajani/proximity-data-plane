@@ -28,6 +28,7 @@ const initilizeMiddlewares = async () => {
     )
   )
   const proximityUrl = new URL(virtualService.proximityUrl)
+  const targetUrl = virtualService.targetUrl
   const pathName = proximityUrl.pathname
   let decodedTokenData
   let reqData
@@ -52,12 +53,12 @@ const initilizeMiddlewares = async () => {
     createLog({
       type: 'PROXIMITY_ACCESS_LOG',
       data: {
-        VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+        VirtualServiceId: virtualService.id,
         req: reqData
       },
-      VirtualServiceId: process.env.VIRTUAL_SERVICE_ID
+      VirtualServiceId: virtualService.id
     })
-    const policies = policyConfig.filter((policy) =>
+    const policies = policyConfig && policyConfig.filter((policy) =>
       policy.displayName.includes('INGRESS')
     )
     const decisions = []
@@ -148,14 +149,14 @@ const initilizeMiddlewares = async () => {
               ? 'PROXIMITY_ACCESS_LOG'
               : 'PROXIMITY_DECISION_LOG',
           data: {
-            VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+            VirtualServiceId: virtualService.id,
             ...decision.policy,
             req: reqData,
             decision: {
               allow: decision.allow
             }
           },
-          VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+          VirtualServiceId: virtualService.id,
           PolicyRevisionId: decision.policy.id,
           PolicyId: decision.policy.PolicyId
         })
@@ -180,7 +181,7 @@ const initilizeMiddlewares = async () => {
     )
 
     const policyConfig = virtualService.PolicyRevisions
-    const policies = policyConfig.filter((policy) =>
+    const policies = policyConfig && policyConfig.filter((policy) =>
       policy.displayName.includes('EGRESS')
     )
     const decisions = []
@@ -222,7 +223,7 @@ const initilizeMiddlewares = async () => {
         createLog({
           type: 'PROXIMITY_DECISION_LOG',
           data: {
-            VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+            VirtualServiceId: virtualService.id,
             ...decision.policy,
             req: reqData,
             res: {
@@ -236,7 +237,7 @@ const initilizeMiddlewares = async () => {
               allow: decision.allow
             }
           },
-          VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
+          VirtualServiceId: virtualService.id,
           PolicyRevisionId: decision.policy.id,
           PolicyId: decision.policy.PolicyId
         })
@@ -254,7 +255,7 @@ const initilizeMiddlewares = async () => {
     pathName,
     createProxyMiddleware({
       pathRewrite: { [`^${pathName}`]: '/' },
-      target: process.env.TARGET_URL,
+      target: targetUrl,
       changeOrigin: true,
       secure: false,
       onProxyReq: (proxyReq, req) => {
@@ -278,26 +279,27 @@ const initilizeMiddlewares = async () => {
       },
       onProxyRes: async (proxyRes, req, res) => {
         modifyResponse(res, proxyRes, async function (body) {
-          createLog({
-            type: 'PROXIMITY_ACCESS_LOG',
-            data: {
-              VirtualServiceId: process.env.VIRTUAL_SERVICE_ID,
-              res: {
-                headers: decodedTokenData,
-                body: body
-              },
-              req: reqData
-            },
-            VirtualServiceId: process.env.VIRTUAL_SERVICE_ID
-          })
           const virtualService = yaml.load(
             fs.readFileSync(
               path.resolve(__dirname, './config/proximity-dp.yaml'),
               'utf-8'
             )
           )
+          createLog({
+            type: 'PROXIMITY_ACCESS_LOG',
+            data: {
+              VirtualServiceId: virtualService.id,
+              res: {
+                headers: decodedTokenData,
+                body: body
+              },
+              req: reqData
+            },
+            VirtualServiceId: virtualService.id
+          })
+          
           const policyConfig = virtualService.PolicyRevisions
-          const policies = policyConfig.filter((policy) =>
+          const policies = policyConfig && policyConfig.filter((policy) =>
             policy.displayName.includes('EGRESS')
           )
           if (policies.length > 0) {

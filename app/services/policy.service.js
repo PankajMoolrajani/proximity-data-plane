@@ -34,7 +34,6 @@ router.post('/create-policy', async (req, res) => {
       ...virtualService,
       PolicyRevisions: policyRevisions
     }
-    console.log(updatedVirtualServiceJson)
     const updatedVirtualServiceYaml = yaml.dump(updatedVirtualServiceJson)
     fs.writeFileSync(
       path.resolve(__dirname, '../config/proximity-dp.yaml'),
