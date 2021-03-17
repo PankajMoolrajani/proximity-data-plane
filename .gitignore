@@ -9,9 +9,7 @@ node_modules
 # production
 /build
 
-# misc
-app/policies/*
-app/config.json
+# misc 
 .DS_Store
 .env
 npm-debug.log*
