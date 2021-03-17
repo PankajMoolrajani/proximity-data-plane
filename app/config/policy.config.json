@@ -1,0 +1,75 @@
+[
+  {
+    "id": "0c9609ae-612e-4a04-80dc-a7647885dce2",
+    "name": "INGRESS-ewallet-wallet-api-policy",
+    "displayName": "INGRESS-ewallet-wallet-api-policy",
+    "type": "AUTHZ",
+    "rules": "package ingress_ewallet_wallet_api\n\ndefault allow=false \n\nallow {\n  input.req.headers.user.role = \"PRIMARY\"\n}\n\nallow {\n  endswith(input.req.path, input.req.headers.user.walletId)\n}\n",
+    "createdAt": "2021-02-15T07:19:00.032Z",
+    "updatedAt": "2021-02-15T07:19:00.032Z",
+    "PolicyId": "9a098cb3-3a5e-4512-b503-ae481b142fa7",
+    "VirtualServicePolicyRevision": {
+      "id": "31a1ebc2-4388-48be-9d56-98203b53d35c",
+      "enforcementMode": "ACTIVE",
+      "createdAt": "2021-02-15T07:19:51.092Z",
+      "updatedAt": "2021-02-15T07:19:51.092Z",
+      "PolicyRevisionId": "0c9609ae-612e-4a04-80dc-a7647885dce2",
+      "VirtualServiceId": "3091c409-ae9d-4580-8aa9-4e23cf222fff"
+    }
+  },
+  {
+    "id": "2d79d14c-866b-4281-b4bc-788b4f9635bf",
+    "name": "INGRESS-ewallet-wallet-api-policy",
+    "displayName": "INGRESS-ewallet-wallet-api-policy",
+    "type": "AUTHZ",
+    "rules": "package ingress_ewallet_wallet_api\n\ndefault allow=false \n\nallow {\n  input.req.headers.user.role = \"SECONDARY\"\n}\n\nallow {\n  endswith(input.req.path, input.req.headers.user.walletId)\n}\n",
+    "createdAt": "2021-02-16T14:22:24.020Z",
+    "updatedAt": "2021-02-16T14:22:24.020Z",
+    "PolicyId": "9a098cb3-3a5e-4512-b503-ae481b142fa7",
+    "VirtualServicePolicyRevision": {}
+  },
+  {
+    "id": "531a1084-019d-40da-9ce3-862a88e807d0",
+    "name": "INGRESS-ewallet-wallet-api-policy",
+    "displayName": "INGRESS-ewallet-wallet-api-policy",
+    "type": "AUTHZ",
+    "rules": "package ingress_ewallet_wallet_api\n\ndefault allow=false \n\nallow {\n  input.req.headers.user.role = \"PRIMARY\"\n}\n\nallow {\n  endswith(input.req.path, input.req.headers.user.walletId)\n}\n",
+    "createdAt": "2021-02-16T14:24:04.681Z",
+    "updatedAt": "2021-02-16T14:24:04.681Z",
+    "PolicyId": "9a098cb3-3a5e-4512-b503-ae481b142fa7",
+    "VirtualServicePolicyRevision": {}
+  },
+  {
+    "id": "d0c982a4-d52b-490e-90d9-d4fc413e2500",
+    "name": "allow-all-authz-policy",
+    "displayName": "INGRESS-allow-all-authz-policy",
+    "type": "AUTHZ",
+    "rules": "package test\n\ndefault allow = true",
+    "createdAt": "2021-02-15T06:54:19.019Z",
+    "updatedAt": "2021-02-15T06:54:19.019Z",
+    "PolicyId": "d5528365-a373-44f8-9251-2579fd47c583",
+    "VirtualServicePolicyRevision": {}
+  },
+  {
+    "id": "4809699d-42c4-4e83-b813-066965001b9e",
+    "name": "allow-all-authz-policy",
+    "displayName": "INGRESS-allow-all-authz-policy",
+    "type": "AUTHZ",
+    "rules": "package test\n\ndefault allow = false",
+    "createdAt": "2021-02-16T14:30:36.596Z",
+    "updatedAt": "2021-02-16T14:30:36.596Z",
+    "PolicyId": "d5528365-a373-44f8-9251-2579fd47c583",
+    "VirtualServicePolicyRevision": {}
+  },
+  {
+    "id": "ed77f1b4-30c9-438c-b53c-3d6c86779aa7",
+    "name": "allow-all-authz-policy",
+    "displayName": "INGRESS-allow-all-authz-policy",
+    "type": "WAF",
+    "rules": "package test\n\ndefault allow = true",
+    "createdAt": "2021-02-16T14:30:52.448Z",
+    "updatedAt": "2021-02-16T14:30:52.448Z",
+    "PolicyId": "d5528365-a373-44f8-9251-2579fd47c583",
+    "VirtualServicePolicyRevision": {}
+  }
+]

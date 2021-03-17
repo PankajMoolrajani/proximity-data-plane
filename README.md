@@ -8,10 +8,8 @@ git checkout __BRANCH NAME__
 Update Environment variables in Docker file
 
 ## Step 3:
-Add folder to store policies in a folder with same name as enivironment varialble POLICIES_DIR
+Update config/policy.config.json file
 
-## Step: 4 
-Add Policies to policies folder 
 
-## Step: 5
+## Step: 4
 Build and run docker container
