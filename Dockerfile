@@ -5,4 +5,4 @@ ENV TOKEN_SECRET=automatestuff
 COPY app /app
 WORKDIR /app
 RUN npm install
-ENTRYPOINT ["node", "index.js"]
+# ENTRYPOINT ["node", "index.js"]

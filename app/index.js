@@ -66,6 +66,14 @@ const initilizeMiddlewares = async () => {
     )
     const decisions = []
     try {
+      if (policies.length > 0) {
+        console.log('policies > 0')
+        // pass
+      } else {
+        console.log('no policies')
+        throw('No Policies found')
+      }
+      console.log('evaluate policies')
       await Promise.all(
         policies.map(async (policy) => {
           if (policy.type === 'AUTHZ') {
