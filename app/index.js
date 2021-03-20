@@ -27,6 +27,7 @@ const initilizeMiddlewares = async () => {
     const policyFiles = fs.readdirSync(
       path.resolve(__dirname, `./${process.env.POLICIES_DIR}/`)
     )
+    
     let updateHeaders = req.headers
     if (req.headers.access_token) {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
@@ -36,7 +37,6 @@ const initilizeMiddlewares = async () => {
       }
     }
     reqData = generateReqData(req, updateHeaders)
-
     const policies = policyFiles
       .filter((policyFile) => policyFile.includes('INGRESS'))
       .map((policyFile) => ({
@@ -55,10 +55,20 @@ const initilizeMiddlewares = async () => {
           .replace('package', '')
           .trim()
       }))
+    console.log(policies)
     const decisions = []
     try {
+      if (policies.length > 0) {
+        console.log('policies > 0')
+        // pass
+      } else {
+        console.log('no policies')
+        throw('No Policies found')
+      }
+      console.log('evaluate policies')
       await Promise.all(
         policies.map(async (policy) => {
+          console.log(policy.packageName)
           const response = await axios.post(
             `http://localhost:8181/v1/data/${policy.packageName}`,
             {
@@ -75,7 +85,7 @@ const initilizeMiddlewares = async () => {
           }
         })
       )
-
+      console.log('WAF Section')
       if (process.env.WAF_ENABLE === 'true') {
         try {
           const modSecurityResponse = await axios({
@@ -102,6 +112,7 @@ const initilizeMiddlewares = async () => {
           }
         }
       }
+      
       const authType = process.env.AUTH_TYPE
       if (
         authType === 'API_KEY' ||
@@ -126,7 +137,7 @@ const initilizeMiddlewares = async () => {
       } else if (authType === 'DYNAMIC') {
         //
       }
-
+      console.log(decisions)
       let isAllowed = true
       decisions.map((decision) => (isAllowed = decision.allow && isAllowed))
       if (isAllowed) {

@@ -6,18 +6,19 @@ services:
     container_name: mxr-proximity
     environment:
       - NODE_TLS_REJECT_UNAUTHORIZED=0
-      - PROXIMITY_URL=http://kushal.parikh.sb.intern.monoxor.com:5005/ewallet/wallet
-      - TARGET_URL=https://kushal.parikh.sb.intern.monoxor.com:8080/data-services/crud/rsga/ewallet/wallet
-      - VIRTUAL_SERVICE_ID=5f73ef811dd57a9a940bf59e
+      - PROXIMITY_URL=http://pankaj.moolrajani.sb.intern.monoxor.com:5005/ewallet-user
+      - TARGET_URL=https://dev.monoxor.com/data-services/crud/rsga/ewallet/user
+      - VIRTUAL_SERVICE_ID=ewallet-user-service
       - POLICIES_DIR=policies
       - TOKEN_SECRET=automatestuff
-      - WAF_ENABLE=true
-      - AUTH_TYPE=API_KEY
-      - API_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1cs
-      - BASIC_AUTH_USER=
-      - BASIC_AUTH_PASS=
+      - WAF_ENABLE=false
+      # - AUTH_TYPE=API_KEY
+      # - API_KEY=68fdb076a9e6707f61e3fa43329203308d51a8c913689997af1cs
+      # - BASIC_AUTH_USER=
+      # - BASIC_AUTH_PASS=
     volumes:
       - ./app:/app
     ports:
       - "5005:5005"
+      - "8181:8181"
     command: /bin/sleep 216000
