@@ -18,7 +18,7 @@ app.use(cors())
 
 const initilizeMiddlewares = async () => {
   app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
-  // const config = require('./config.json')
+  // const config = require('./config.json') //not used anywhere in the code
   const proximityUrl = new URL(process.env.PROXIMITY_URL)
   const pathName = proximityUrl.pathname
   let decodedTokenData
