@@ -11,6 +11,7 @@ const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
 const { generateReqData } = require('./libs/helper/helper.lib')
 const { initOPA, watchPolicyChanges } = require('./libs/opa/opa.lib')
+const { log } = require ('./libs/helper/logger.lib')
 const initServices = require('./services/index')
 const app = express()
 app.use(cors())
@@ -24,6 +25,7 @@ const initilizeMiddlewares = async () => {
   let reqData
 
   app.use(pathName, async (req, res, next) => {
+    log('error', 'first log')
     const policyFiles = fs.readdirSync(
       path.resolve(__dirname, `./${process.env.POLICIES_DIR}/`)
     )
@@ -55,7 +57,6 @@ const initilizeMiddlewares = async () => {
           .replace('package', '')
           .trim()
       }))
-    console.log(policies)
     const decisions = []
     try {
       if (policies.length > 0) {

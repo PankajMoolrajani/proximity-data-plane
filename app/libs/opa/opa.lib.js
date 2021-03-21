@@ -1,21 +1,20 @@
 const path = require('path')
 const chokidar = require('chokidar')
 const { exec } = require('child_process')
+const { log } = require ('/app/libs/helper/logger.lib')
 
 const initOPA = async () => {
-  console.log('start opa')
+  log('info', 'Initializing policy enforcement')
   exec("ps aux | grep -i /app/opa | awk '{print $2}' | xargs  kill -9", () => {
     exec(
       `nohup /app/opa run --server --log-level debug /app/${process.env.POLICIES_DIR}/* &`,
       { maxBuffer: 1024 * 1024 },
       (err, stdout, stderr) => {
-        console.log('executed')
+        log('info', 'Started policy enforcement')
         if (err) {
-          console.log(err)
-          // node couldn't execute the command
+          log('error', "Unable to start policy enforcement")
           return
         }
-        // the *entire* stdout and stderr (buffered)
         console.log(`stdout: ${stdout}`)
         console.log(`stderr: ${stderr}`)
       }
@@ -29,7 +28,7 @@ const watchPolicyChanges = () => {
   chokidar
     .watch(path.resolve(__dirname, `../../${process.env.POLICIES_DIR}`))
     .on('all', (event, path) => {
-      console.log('chnaged')
+      log('info', 'Detected policy changes')
       initOPA()
     })
 }
