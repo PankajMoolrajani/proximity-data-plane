@@ -12,9 +12,10 @@ const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
 const yaml = require('js-yaml')
 const { generateReqData } = require('@libs/helper/helper.lib')
-const { initOPA, watchPolicyChanges } = require('@libs/opa/opa.lib') 
-const createLog = require('@libs/logs/log.lib')
-const jwtsecret = process.env.TOKEN_SECRET
+const { initOPA, watchPolicyChanges } = require('@libs/opa/opa.lib')
+const { log } = require ('@lib/helper/logger.lib') 
+
+const jwtsecret = process.env.TOKEN_SECRET 
 const app = express()
 app.use(cors())
 
@@ -36,13 +37,14 @@ const initilizeMiddlewares = async () => {
   app.use(pathName, require('@services/policy.service'))
 
   //Policy Check
-  app.use(pathName, async (req, res, next) => {
+  app.use(pathName, async (req, res, next) => { 
     const virtualService = yaml.load(
       fs.readFileSync(
         path.resolve(__dirname, './config/proximity-dp.yaml'),
         'utf-8'
-      )
+      )  
     )
+    log('error', 'first log') 
     const policyConfig = virtualService.PolicyRevisions
     let updateHeaders = req.headers
     if (req.headers.access_token) {
@@ -53,7 +55,7 @@ const initilizeMiddlewares = async () => {
       }
     }
     reqData = generateReqData(req, updateHeaders)
-    createLog({
+    log({
       type: 'PROXIMITY_ACCESS_LOG',
       data: {
         VirtualServiceId: virtualService.id,
@@ -153,7 +155,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        createLog({
+        log({
           type:
             decision.policy.VirtualServicePolicyRevision.enforcementMode ===
             'LEARNING'
@@ -232,7 +234,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        createLog({
+        log({
           type: 'PROXIMITY_DECISION_LOG',
           data: {
             VirtualServiceId: virtualService.id,
@@ -299,7 +301,7 @@ const initilizeMiddlewares = async () => {
               'utf-8'
             )
           )
-          createLog({
+          log({
             type: 'PROXIMITY_ACCESS_LOG',
             data: {
               VirtualServiceId: virtualService.id,
