@@ -3,7 +3,10 @@ const fs = require('fs')
 const path = require('path')
 const yaml = require('js-yaml')
 const router = express.Router()
-const policyDir = process.env.POLICIES_DIR
+
+router.get('/health', (req, res) => {
+  res.send('OK')
+})
 
 router.post('/create-policy', async (req, res) => {
   let policy = req.body
@@ -45,7 +48,7 @@ router.post('/create-policy', async (req, res) => {
     fs.writeFileSync(
       path.resolve(
         __dirname,
-        `../config/${policyDir}/${policy.type}/${policy.rules}`
+        `../config/policies/${policy.type}/${policy.rules}`
       ),
       rules,
       {

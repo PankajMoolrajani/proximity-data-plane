@@ -3,7 +3,7 @@ const dataServiceUrl = process.env.DATA_SERVICES_URL
 const createLog = async (data) => {
   if (dataServiceUrl) {
     try {
-      await axios.post(`${dataServiceUrl}log`, {
+      await axios.post(`${dataServiceUrl}/log`, {
         data: data
       })
     } catch (error) {

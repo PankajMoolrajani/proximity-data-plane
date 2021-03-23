@@ -18,6 +18,7 @@
     "js-yaml": "^4.0.0",
     "json-to-pretty-yaml": "^1.2.2",
     "jsonwebtoken": "^8.5.1",
+    "module-alias": "^2.2.2",
     "node-http-proxy-json": "^0.1.9",
     "request": "^2.88.2",
     "underscore": "^1.11.0"
@@ -25,10 +26,17 @@
   "devDependencies": {
     "prettier": "2.2.1"
   },
+  "_moduleAliases": {
+    "@root":".",
+    "@libs": "libs",
+    "@services": "services",
+    "@config": "config"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "format": "npx prettier ./ --write"
   },
+  
   "keywords": [],
   "author": "",
   "license": "ISC"

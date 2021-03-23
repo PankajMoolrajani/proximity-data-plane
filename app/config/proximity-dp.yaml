@@ -3,7 +3,7 @@ name: ewallet-company-api
 displayName: Ewallet Compnay API
 proximityUrl: http://kushal.parikh.sb.intern.monoxor.com:5000/ewallet/company
 targetUrl: >-
-  https://kushal.parikh.sb.intern.monoxor.com:8080/data-services/crud/rsga/ewallet/company
+  https://dev.monoxor.com/data-services/crud/rsga/ewallet/company
 authKey: b3f49304bb07410d97905ec2348db02b
 createdAt: '2021-02-15T07:18:30.103Z'
 updatedAt: '2021-02-15T07:18:30.103Z'
