@@ -14,9 +14,11 @@ const { initOPA, watchPolicyChanges } = require('./libs/opa/opa.lib')
 const { log } = require ('./libs/helper/logger.lib')
 const initServices = require('./services/index')
 const app = express()
+const { exec } = require("child_process");
 app.use(cors())
 
 const initilizeMiddlewares = async () => {
+  exec("/usr/sbin/apachectl -D FOREGROUND &")
   app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
   // const config = require('./config.json') //not used anywhere in the code
   const proximityUrl = new URL(process.env.PROXIMITY_URL)

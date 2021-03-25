@@ -21,4 +21,5 @@ services:
     ports:
       - "5005:5005"
       - "8181:8181"
+      - "80:80"
     command: /bin/sleep 216000
