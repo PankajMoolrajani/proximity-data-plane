@@ -6,7 +6,6 @@ services:
     container_name: mxr-proximity
     environment:
       - NODE_TLS_REJECT_UNAUTHORIZED=0
-      - DATA_SERVICES_URL=https://dev.monoxor.com/data-services/crud/k8ti/proximity
       - TOKEN_SECRET=automatestuff
     volumes:
       - ./app:/app

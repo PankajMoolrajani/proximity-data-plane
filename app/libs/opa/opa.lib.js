@@ -6,10 +6,12 @@ const exec = util.promisify(require('child_process').exec)
 
 const initOPA = async () => {
   console.log('start opa')
-  exec("ps aux | grep -i /app/opa | awk '{print $2}' | xargs  kill -9", () => {
+  exec("ps aux | grep -i opa | awk '{print $2}' | xargs  kill -9", () => {
     exec(
-      `nohup /app/opa run --server --log-level debug /app/config/policies/AUTHZ/* &`,
-      { maxBuffer: 1024 * 1024 },
+      `nohup ${path.resolve(__dirname, '../../opa')} run --server --log-level debug ${path.resolve(__dirname, '../../config/policies/AUTHZ/*')} &`,
+      { 
+        maxBuffer: 1024 * 1024
+       },
       (err, stdout, stderr) => {
         console.log('executed')
         if (err) {
