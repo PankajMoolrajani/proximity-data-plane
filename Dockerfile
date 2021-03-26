@@ -9,4 +9,4 @@ ENV TOKEN_SECRET=automatestuff
 COPY app/proximity /app/proximity
 WORKDIR /app/proximity
 RUN npm install
-# ENTRYPOINT ["node", "index.js"]
+ENTRYPOINT ["node", "index.js"]
