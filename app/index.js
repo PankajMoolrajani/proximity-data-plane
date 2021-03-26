@@ -55,7 +55,7 @@ const initilizeMiddlewares = async () => {
       }
     }
     reqData = generateReqData(req, updateHeaders)
-    log({
+    log('info', {
       type: 'PROXIMITY_ACCESS_LOG',
       data: {
         VirtualServiceId: virtualService.id,
@@ -155,7 +155,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        log({
+        log('info',{
           type:
             decision.policy.VirtualServicePolicyRevision.enforcementMode ===
             'LEARNING'
@@ -234,7 +234,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        log({
+        log('info',{
           type: 'PROXIMITY_DECISION_LOG',
           data: {
             VirtualServiceId: virtualService.id,
@@ -301,7 +301,7 @@ const initilizeMiddlewares = async () => {
               'utf-8'
             )
           )
-          log({
+          log('info',{
             type: 'PROXIMITY_ACCESS_LOG',
             data: {
               VirtualServiceId: virtualService.id,
