@@ -8,7 +8,7 @@ services:
       - NODE_TLS_REJECT_UNAUTHORIZED=0
       - TOKEN_SECRET=automatestuff
     volumes:
-      - ./app:/app
+      - ./app/proximity:/app/proximity
     ports:
       - "5000:5000"
     command: /bin/sleep 216000

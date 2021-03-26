@@ -1,13 +1,12 @@
-const { format } = require('winston');
-const winston = require('winston')
+const { format, createLogger, transports } = require('winston'); 
   
-const logger = winston.createLogger({
+const logger = createLogger({
   format: format.combine(
     format.timestamp(),
     format.json()
   ),
   transports: [
-      new winston.transports.Console()
+      new transports.Console()
   ]
 });
 

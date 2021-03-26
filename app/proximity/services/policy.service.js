@@ -18,7 +18,7 @@ router.post('/create-policy', async (req, res) => {
     policy.packageName = rules.split('\n')[0].replace('package', '').trim()
   }
   const virtualServiceYaml = fs.readFileSync(
-    path.resolve(__dirname, '../config/proximity-dp.yaml'),
+    path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
     'utf-8'
   )
   const virtualService = yaml.load(virtualServiceYaml)
@@ -39,7 +39,7 @@ router.post('/create-policy', async (req, res) => {
     }
     const updatedVirtualServiceYaml = yaml.dump(updatedVirtualServiceJson)
     fs.writeFileSync(
-      path.resolve(__dirname, '../config/proximity-dp.yaml'),
+      path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
       updatedVirtualServiceYaml,
       {
         encoding: 'utf-8'
@@ -48,7 +48,7 @@ router.post('/create-policy', async (req, res) => {
     fs.writeFileSync(
       path.resolve(
         __dirname,
-        `../config/policies/${policy.type}/${policy.rules}`
+        `/app/proximity/config/policies/${policy.type}/${policy.rules}`
       ),
       rules,
       {

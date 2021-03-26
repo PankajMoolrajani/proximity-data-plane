@@ -2,13 +2,13 @@ const fs = require('fs')
 const path = require('path')
 const chokidar = require('chokidar') 
 const { exec } = require('child_process')
-const { log } = require ('/app/libs/helper/logger.lib')
+const { log } = require ('@libs/logger/logger.lib')
 
 const initOPA = async () => {
   log('info', 'Initializing policy enforcement')
   exec("ps aux | grep -i /app/opa | awk '{print $2}' | xargs  kill -9", () => {
     exec(
-      `nohup ${path.resolve(__dirname, '../../opa')} run --server --log-level debug ${path.resolve(__dirname, '../../config/policies/AUTHZ/*')} &`,
+      `nohup ${path.resolve(__dirname, '/app/proximity/opa')} run --server --log-level debug ${path.resolve(__dirname, '/app/proximity/config/policies/AUTHZ/*')} &`,
       { 
         maxBuffer: 1024 * 1024
        },
@@ -29,7 +29,7 @@ const initOPA = async () => {
 
 const watchPolicyChanges = () => {
   chokidar
-    .watch(path.resolve(__dirname, `../../${process.env.POLICIES_DIR}`))
+    .watch(path.resolve(__dirname, `/app/proximity/config`))
     .on('all', (event, path) => {
       log('info', 'Detected policy changes')
       initOPA()
