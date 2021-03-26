@@ -6,7 +6,7 @@ const { log } = require ('@libs/logger/logger.lib')
 
 const initOPA = async () => {
   log('info', 'Initializing policy enforcement')
-  exec("ps aux | grep -i /app/opa | awk '{print $2}' | xargs  kill -9", () => {
+  exec("ps aux | grep -i /app/proximity/opa | awk '{print $2}' | xargs  kill -9", () => {
     exec(
       `nohup ${path.resolve(__dirname, '/app/proximity/opa')} run --server --log-level debug ${path.resolve(__dirname, '/app/proximity/config/policies/AUTHZ/*')} &`,
       { 
