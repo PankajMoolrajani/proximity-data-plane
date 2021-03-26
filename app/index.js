@@ -1,3 +1,4 @@
+require('module-alias/register')
 const express = require('express')
 const fs = require('fs')
 const path = require('path')
@@ -10,12 +11,10 @@ const bodyParser = require('body-parser')
 const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
 const yaml = require('js-yaml')
-const { generateReqData } = require('./libs/helper/helper.lib')
-const { initOPA, watchPolicyChanges } = require('./libs/opa/opa.lib')
-const initServices = require('./services/index')
-const createLog = require('./libs/logs/log.lib')
+const { generateReqData } = require('@libs/helper/helper.lib')
+const { initOPA, watchPolicyChanges } = require('@libs/opa/opa.lib') 
+const createLog = require('@libs/logs/log.lib')
 const jwtsecret = process.env.TOKEN_SECRET
-const policyDir = process.env.POLICIES_DIR
 const app = express()
 app.use(cors())
 
@@ -33,6 +32,10 @@ const initilizeMiddlewares = async () => {
   let decodedTokenData
   let reqData
 
+   //Internal sevices like health check and Policy sync
+  app.use(pathName, require('@services/policy.service'))
+
+  //Policy Check
   app.use(pathName, async (req, res, next) => {
     const virtualService = yaml.load(
       fs.readFileSync(
@@ -110,7 +113,7 @@ const initilizeMiddlewares = async () => {
             const rulesJson = fs.readFileSync(
               path.resolve(
                 __dirname,
-                `./config/${policyDir}/AUTHN/${policy.rules}`
+                `./config/policies/AUTHN/${policy.rules}`
               )
             )
             const rules = JSON.parse(rulesJson)
@@ -172,6 +175,7 @@ const initilizeMiddlewares = async () => {
     }
   })
 
+  //Applying policies on response
   const applyPoliciesOnBody = async (body) => {
     const virtualService = yaml.load(
       fs.readFileSync(
@@ -251,6 +255,8 @@ const initilizeMiddlewares = async () => {
     }
   }
 
+ 
+  //Proxy request to source
   app.use(
     pathName,
     createProxyMiddleware({
@@ -315,8 +321,6 @@ const initilizeMiddlewares = async () => {
       }
     })
   )
-
-  await initServices(app)
 }
 
 const startProxmity = async () => {

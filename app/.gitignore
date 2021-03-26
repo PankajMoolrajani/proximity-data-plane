@@ -10,9 +10,7 @@
 *node_modules*
 
 #config
-config/*
-!config/proximity-dp.yaml
-
+config
 
 # IDEs and editors
 /.idea
