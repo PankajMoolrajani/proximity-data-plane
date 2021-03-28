@@ -6,4 +6,4 @@ COPY /app/proximity/waf/modsecurity.conf /etc/modsecurity/modsecurity.conf
 COPY app/proximity /app/proximity
 WORKDIR /app
 RUN npm install /app/proximity
-ENTRYPOINT ["node", "/app/proximity/index.js"]
+# ENTRYPOINT ["node", "/app/proximity/index.js"]
