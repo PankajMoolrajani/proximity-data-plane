@@ -10,5 +10,5 @@ services:
     volumes:
       - ./app:/app
     ports:
-      - "5000:5000"
+      - "5005:5005"
     command: /bin/sleep 216000
