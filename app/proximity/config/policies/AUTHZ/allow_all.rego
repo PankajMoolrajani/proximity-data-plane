@@ -1,3 +1,3 @@
 package default_allow_all
 
-default true
+default allow = true 
