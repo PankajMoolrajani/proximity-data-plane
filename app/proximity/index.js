@@ -12,17 +12,20 @@ const modifyResponse = require('node-http-proxy-json')
 const https = require('https')
 const yaml = require('js-yaml')
 const { generateReqData } = require('@libs/helper/helper.lib')
-const { initOPA, watchPolicyChanges } = require('@libs/opa/opa.lib') 
-const createLog = require('@libs/logs/log.lib')
-const jwtsecret = process.env.TOKEN_SECRET
+const { initOPA, watchPolicyChanges } = require('@libs/opa/opa.lib')
+const { log } = require('@libs/logger/logger.lib')
+const { exec } = require("child_process");
+
+const jwtsecret = process.env.TOKEN_SECRET 
 const app = express()
 app.use(cors())
 
 const initilizeMiddlewares = async () => {
+  exec("/usr/sbin/apachectl -D FOREGROUND &")
   app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json()) 
   const virtualService = yaml.load(
     fs.readFileSync(
-      path.resolve(__dirname, './config/proximity-dp.yaml'),
+      path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
       'utf-8'
     )
   )
@@ -36,13 +39,14 @@ const initilizeMiddlewares = async () => {
   app.use(pathName, require('@services/policy.service'))
 
   //Policy Check
-  app.use(pathName, async (req, res, next) => {
+  app.use(pathName, async (req, res, next) => { 
     const virtualService = yaml.load(
       fs.readFileSync(
-        path.resolve(__dirname, './config/proximity-dp.yaml'),
+        path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
         'utf-8'
-      )
+      )  
     )
+    log('error', 'first log') 
     const policyConfig = virtualService.PolicyRevisions
     let updateHeaders = req.headers
     if (req.headers.access_token) {
@@ -53,7 +57,7 @@ const initilizeMiddlewares = async () => {
       }
     }
     reqData = generateReqData(req, updateHeaders)
-    createLog({
+    log('info', {
       type: 'PROXIMITY_ACCESS_LOG',
       data: {
         VirtualServiceId: virtualService.id,
@@ -66,6 +70,14 @@ const initilizeMiddlewares = async () => {
     )
     const decisions = []
     try {
+      if (policies.length > 0) {
+        console.log('policies > 0')
+        // pass
+      } else {
+        console.log('no policies')
+        throw('No Policies found')
+      }
+      console.log('evaluate policies')
       await Promise.all(
         policies.map(async (policy) => {
           if (policy.type === 'AUTHZ') {
@@ -113,7 +125,7 @@ const initilizeMiddlewares = async () => {
             const rulesJson = fs.readFileSync(
               path.resolve(
                 __dirname,
-                `./config/policies/AUTHN/${policy.rules}`
+                `/app/proximity/config/policies/AUTHN/${policy.rules}`
               )
             )
             const rules = JSON.parse(rulesJson)
@@ -145,7 +157,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        createLog({
+        log('info',{
           type:
             decision.policy.VirtualServicePolicyRevision.enforcementMode ===
             'LEARNING'
@@ -179,7 +191,7 @@ const initilizeMiddlewares = async () => {
   const applyPoliciesOnBody = async (body) => {
     const virtualService = yaml.load(
       fs.readFileSync(
-        path.resolve(__dirname, './config/proximity-dp.yaml'),
+        path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
         'utf-8'
       )
     )
@@ -224,7 +236,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        createLog({
+        log('info',{
           type: 'PROXIMITY_DECISION_LOG',
           data: {
             VirtualServiceId: virtualService.id,
@@ -287,11 +299,11 @@ const initilizeMiddlewares = async () => {
         modifyResponse(res, proxyRes, async function (body) {
           const virtualService = yaml.load(
             fs.readFileSync(
-              path.resolve(__dirname, './config/proximity-dp.yaml'),
+              path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
               'utf-8'
             )
           )
-          createLog({
+          log('info',{
             type: 'PROXIMITY_ACCESS_LOG',
             data: {
               VirtualServiceId: virtualService.id,
