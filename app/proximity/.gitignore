@@ -11,6 +11,7 @@
 
 #config
 config
+!config/policies/AUTHZ/allow_all.rego
 
 # IDEs and editors
 /.idea
