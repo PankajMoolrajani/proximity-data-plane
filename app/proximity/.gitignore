@@ -10,8 +10,8 @@
 *node_modules*
 
 #config
-config
-!config/policies/AUTHZ/allow_all.rego
+proximity/config/*
+!proximity/config/policies/AUTHZ/allow_all.rego
 
 # IDEs and editors
 /.idea
