@@ -7,9 +7,8 @@ services:
     environment:
       - NODE_TLS_REJECT_UNAUTHORIZED=0
       - TOKEN_SECRET=automatestuff
-      - PORT=5005
     volumes:
       - ./app:/app
     ports:
-      - "5005:5005"
+      - "5001:5005"
     command: /bin/sleep 216000
