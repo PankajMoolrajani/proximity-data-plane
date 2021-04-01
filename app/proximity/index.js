@@ -45,8 +45,7 @@ const initilizeMiddlewares = async () => {
         path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
         'utf-8'
       )  
-    )
-    log('error', 'first log') 
+    ) 
     const policyConfig = virtualService.PolicyRevisions
     let updateHeaders = req.headers
     if (req.headers.access_token) {
