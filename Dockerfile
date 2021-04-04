@@ -6,5 +6,5 @@ COPY /app/proximity/waf/modsecurity.conf /etc/modsecurity/modsecurity.conf
 COPY app/proximity /app/proximity
 WORKDIR /app
 ENV PORT 5005
-RUN npm install /app/proximity
+RUN npm install -C /app/proximity
 ENTRYPOINT ["node", "/app/proximity/index.js"]
