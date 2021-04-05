@@ -52,7 +52,7 @@ const initilizeMiddlewares = async () => {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
       updateHeaders = {
         ...updateHeaders,
-        access_token: decodedTokenData.user
+        access_token: decodedTokenData
       }
     }
     reqData = generateReqData(req, updateHeaders)
@@ -205,7 +205,7 @@ const initilizeMiddlewares = async () => {
                 res: {
                   body: body,
                   headers: {
-                    access_token: decodedTokenData.user
+                    access_token: decodedTokenData
                   }
                 },
                 req: reqData
@@ -238,7 +238,7 @@ const initilizeMiddlewares = async () => {
             req: reqData,
             res: {
               headers: {
-                access_token: decodedTokenData.user
+                access_token: decodedTokenData
               },
               body: {
                 ...body,
@@ -307,7 +307,7 @@ const initilizeMiddlewares = async () => {
               VirtualServiceId: virtualService.id,
               res: {
                 headers: {
-                  access_token: decodedTokenData.user
+                  access_token: decodedTokenData
                 },
                 body: body
               },
