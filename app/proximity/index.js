@@ -14,15 +14,15 @@ const yaml = require('js-yaml')
 const { generateReqData } = require('@libs/helper/helper.lib')
 const { initOPA, watchPolicyChanges } = require('@libs/opa/opa.lib')
 const { log } = require('@libs/logger/logger.lib')
-const { exec } = require("child_process");
+const { exec } = require('child_process')
 
-const jwtsecret = process.env.TOKEN_SECRET 
+const jwtsecret = process.env.TOKEN_SECRET
 const app = express()
 app.use(cors())
 
 const initilizeMiddlewares = async () => {
-  exec("/usr/sbin/apachectl -D FOREGROUND &")
-  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json()) 
+  exec('/usr/sbin/apachectl -D FOREGROUND &')
+  app.use(bodyParser.urlencoded({ extended: true })).use(bodyParser.json())
   const virtualService = yaml.load(
     fs.readFileSync(
       path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
@@ -35,24 +35,24 @@ const initilizeMiddlewares = async () => {
   let decodedTokenData
   let reqData
 
-   //Internal sevices like health check and Policy sync
+  //Internal sevices like health check and Policy sync
   app.use(pathName, require('@services/policy.service'))
 
   //Policy Check
-  app.use(pathName, async (req, res, next) => { 
+  app.use(pathName, async (req, res, next) => {
     const virtualService = yaml.load(
       fs.readFileSync(
         path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
         'utf-8'
-      )  
-    ) 
+      )
+    )
     const policyConfig = virtualService.PolicyRevisions
     let updateHeaders = req.headers
     if (req.headers.access_token) {
       decodedTokenData = jwt.verify(req.headers.access_token, jwtsecret)
       updateHeaders = {
         ...updateHeaders,
-        ...decodedTokenData
+        access_token: decodedTokenData
       }
     }
     reqData = generateReqData(req, updateHeaders)
@@ -64,9 +64,9 @@ const initilizeMiddlewares = async () => {
       },
       VirtualServiceId: virtualService.id
     })
-    const policies = policyConfig && policyConfig.filter((policy) =>
-      policy.displayName.includes('INGRESS')
-    )
+    const policies =
+      policyConfig &&
+      policyConfig.filter((policy) => policy.displayName.includes('INGRESS'))
     const decisions = []
     try {
       console.log('evaluate policies')
@@ -149,7 +149,7 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        log('info',{
+        log('info', {
           type:
             decision.policy.VirtualServicePolicyRevision.enforcementMode ===
             'LEARNING'
@@ -189,9 +189,9 @@ const initilizeMiddlewares = async () => {
     )
 
     const policyConfig = virtualService.PolicyRevisions
-    const policies = policyConfig && policyConfig.filter((policy) =>
-      policy.displayName.includes('EGRESS')
-    )
+    const policies =
+      policyConfig &&
+      policyConfig.filter((policy) => policy.displayName.includes('EGRESS'))
     const decisions = []
     let filteredData
     try {
@@ -204,7 +204,9 @@ const initilizeMiddlewares = async () => {
               input: {
                 res: {
                   body: body,
-                  headers: decodedTokenData
+                  headers: {
+                    access_token: decodedTokenData
+                  }
                 },
                 req: reqData
               }
@@ -228,14 +230,16 @@ const initilizeMiddlewares = async () => {
           // Not to block for Passive Policies
           isAllowed = decision.allow && isAllowed
         }
-        log('info',{
+        log('info', {
           type: 'PROXIMITY_DECISION_LOG',
           data: {
             VirtualServiceId: virtualService.id,
             ...decision.policy,
             req: reqData,
             res: {
-              headers: decodedTokenData,
+              headers: {
+                access_token: decodedTokenData
+              },
               body: {
                 ...body,
                 ...filteredData
@@ -259,7 +263,6 @@ const initilizeMiddlewares = async () => {
     }
   }
 
- 
   //Proxy request to source
   app.use(
     pathName,
@@ -291,27 +294,34 @@ const initilizeMiddlewares = async () => {
         modifyResponse(res, proxyRes, async function (body) {
           const virtualService = yaml.load(
             fs.readFileSync(
-              path.resolve(__dirname, '/app/proximity/config/proximity-dp.yaml'),
+              path.resolve(
+                __dirname,
+                '/app/proximity/config/proximity-dp.yaml'
+              ),
               'utf-8'
             )
           )
-          log('info',{
+          log('info', {
             type: 'PROXIMITY_ACCESS_LOG',
             data: {
               VirtualServiceId: virtualService.id,
               res: {
-                headers: decodedTokenData,
+                headers: {
+                  access_token: decodedTokenData
+                },
                 body: body
               },
               req: reqData
             },
             VirtualServiceId: virtualService.id
           })
-          
+
           const policyConfig = virtualService.PolicyRevisions
-          const policies = policyConfig && policyConfig.filter((policy) =>
-            policy.displayName.includes('EGRESS')
-          )
+          const policies =
+            policyConfig &&
+            policyConfig.filter((policy) =>
+              policy.displayName.includes('EGRESS')
+            )
           if (policies.length > 0) {
             const response = await applyPoliciesOnBody(body)
             if (response.isAllowed) {
