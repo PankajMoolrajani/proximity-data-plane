@@ -90,15 +90,21 @@ const initilizeMiddlewares = async () => {
             }
           } else if (policy.type === 'WAF') {
             try {
-              const modSecurityResponse = await axios({
-                url: `https://do-prod.monoxor.com/${req.url}`,
+              const reqObject = {
+                url: `http://localhost${req.url}`,
                 method: req.method,
                 params: req.query,
-                data: req.body,
                 httpsAgent: new https.Agent({
                   rejectUnauthorized: false
                 })
-              })
+              }
+              if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+                reqObject = {
+                  ...reqObject,
+                  data: req.data
+                }
+              }
+              const modSecurityResponse = await axios(reqObject)
               throw new Error(modSecurityResponse)
             } catch (error) {
               if (error.response && error.response.status === 403) {
