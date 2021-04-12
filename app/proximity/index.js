@@ -90,7 +90,7 @@ const initilizeMiddlewares = async () => {
             }
           } else if (policy.type === 'WAF') {
             try {
-              const reqObject = {
+              let reqObject = {
                 url: `http://localhost${req.url}`,
                 method: req.method,
                 params: req.query,
@@ -101,7 +101,7 @@ const initilizeMiddlewares = async () => {
               if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
                 reqObject = {
                   ...reqObject,
-                  data: req.data
+                  data: req.body
                 }
               }
               const modSecurityResponse = await axios(reqObject)
